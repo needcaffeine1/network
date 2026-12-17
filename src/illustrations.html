@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Through Many Eyes · Across the Square</title>
+<link rel="icon" href="./favicon.svg">
+<style>
+:root{--paper:#faf7ef;--ink:#253c35;--red:#9d402d;--rule:#d8ccba;--muted:#5e6258;--book:Georgia,"AppleMyungjo","Batang","Noto Serif CJK KR",serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.68 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:normal;letter-spacing:-.025em}
+.page{width:min(95%,1580px);margin:auto}
+header,footer,.line,nav,.pair{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:16px 0 14px;border-bottom:1px solid var(--ink)}
+.brand{font:bold italic 25px var(--book);letter-spacing:-1.1px}
+.brand:before{content:'✳';font-size:22px;color:var(--red);margin-right:11px}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,25vw,385px);gap:clamp(24px,3vw,52px);align-items:center;padding:clamp(22px,3.1vw,55px) 0}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding:13px 0}
+button{appearance:none;color:inherit;background:none;border:1px solid transparent;font:inherit;letter-spacing:inherit;cursor:pointer;min-height:42px;padding:6px 10px;border-radius:6px}
+button:hover{color:var(--red);background:#f2ecdf}button:focus-visible,input:focus-visible{outline:3px solid #1a6289;outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}
+nav{gap:1px;padding:3px;background:#eee8dc;border-radius:24px}
+nav button{font-size:14px;border-radius:22px;padding:4px 17px;min-height:36px}
+nav button[aria-pressed=true],.major{background:var(--ink);color:var(--paper)}
+.major:hover{background:#35584b;color:white}
+.under{padding:2px 3px;min-height:35px;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#painting{position:relative;aspect-ratio:3/2;background:#f2ebdd;box-shadow:0 3px 12px #52402c15;isolation:isolate}
+#painting img,#route,#spots{position:absolute;inset:0;display:block;width:100%;height:100%}
+#painting img{opacity:0;transition:opacity .42s;pointer-events:none}
+#painting img.on{opacity:1}
+#route{overflow:visible;pointer-events:none}
+#spots{pointer-events:none}
+#spots button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-height:42px;min-width:42px;padding:0;display:grid;place-items:center;border:none}
+#spots button:hover{background:transparent}
+#spots span{border:1px solid #44392594;box-shadow:0px 2px 4px #42260f20;white-space:nowrap;background:#fffdf5f5;padding:3px 10px;border-radius:30px;font-weight:600;font-size:14px;color:var(--ink)}
+#spots span:before{content:"";font-size:14px;color:var(--red);margin-right:4px}
+#spots button:hover span{color:white;background:var(--ink)}
+#spots button:hover span:before{color:white}
+#spots.min span{opacity:0}
+#spots.min button:is(:hover,:focus-visible) span{opacity:1}
+.fig{margin-top:9px;color:var(--muted);font-size:13px}.fig .under{font-size:13px}
+aside{padding:6px 0}
+.kicker{font-weight:bold;color:var(--red);font-size:13px;letter-spacing:.08em}
+h1,h2,p{margin:0}h1,h2{font-family:var(--book);letter-spacing:-.025em;line-height:1.4}
+h1{font-size:clamp(26px,2.4vw,38px);margin:10px 0 15px}
+#caption{font-size:17px;line-height:1.87;min-height:3.7em}
+#echo{font-size:14px;color:var(--muted);margin-top:10px}
+#links{display:grid;gap:7px;margin-top:22px}
+#links button{border:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;text-align:left;padding:10px 15px;gap:7px}
+#links button:after{content:'';font-family:Georgia,serif;font-size:19px}
+#links button:first-child{border-color:var(--ink)}
+#links .letter:before{content:'✉';margin-right:2px;color:var(--red)}
+#links .letter{justify-content:flex-start}
+#links .letter:after{margin-left:auto}
+#hint{border-top:1px solid var(--rule);padding-top:12px;margin-top:18px;font-size:13px;color:var(--muted)}
+dialog{background:#fffdf6;border:1px solid var(--rule);width:min(480px,92%);padding:26px clamp(18px,3vw,33px);color:inherit;box-shadow:0 10px 28px #2b211f22;max-height:92dvh}
+dialog::backdrop{background:rgba(26,36,35,.53)}
+dialog h2{font-size:25px;margin:13px 0}
+dialog p{margin:13px 0;font-size:15px}
+dialog .pair{margin-top:19px}
+.pair button{border:1px solid var(--rule);flex:1}
+.small{font-size:13px;color:var(--muted)}
+.letterbody{font:600 20px/1.85 var(--book);padding:16px 0}
+#stubs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:17px 0}
+.ticket{border:1px dashed #90846d;background:var(--paper);text-align:center;padding:11px 7px}
+.ticket b{display:block;font-size:14px}.ticket sup{font-size:11px}
+.ticket .color{height:76px;display:flex;align-items:center;justify-content:center;margin:8px 0}
+.mark{font:italic bold 58px Georgia,serif}
+input{width:100%;accent-color:var(--ink);margin:7px 0;cursor:pointer}
+label{font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:935px){
+.page{width:93%}main{grid-template-columns:1fr;gap:10px;padding:20px 0}
+aside{padding:5px 0}h1{font-size:27px;margin:5px 0 10px}
+#caption{min-height:0;font-size:16px;line-height:1.7}#links{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:15px}#links button{padding:9px 11px;font-size:15px}
+#hint{margin-top:14px}.fig{margin:4px 0}.fig span{font-size:12px}
+}
+@media(max-width:560px){header{padding:12px 0 10px;gap:12px}.brand{font-size:21px}.brand:before{font-size:16px;margin-right:6px}nav button{font-size:13px;padding:3px 10px;min-height:32px}#spots span{font-size:13px;padding:3px 7px}#spots span:before{font-size:11px;margin-right:2px}#links button{font-size:14px}footer{font-size:12px}#links button:after{font-size:15px}}
+@media(max-width:370px){#links{grid-template-columns:1fr}.brand{font-size:19px}.fig{gap:0}}
+@media(prefers-reduced-motion:reduce){#painting img{transition:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<header><div class="brand"><a style="color:inherit;text-decoration:none" href="./">Through Many Eyes</a></div><nav aria-label="Reading mode"><button id="walk">Explore</button><button id="book">Read</button></nav></header>
+<main>
+<div>
+<div id="painting">
+<img class="on" alt="Goose Fountain with a flower shop to the left and a cinema to the right." src="square.png">
+<img alt="The cinema across the square from the flower shop. A letter rests on the counter." src="flowers.png">
+<img alt="A white screen, an envelope on the left chair and a dog on the right." src="cinema.png">
+<svg id="route" aria-hidden="true" viewBox="0 0 1536 1024"></svg>
+<div id="spots"></div>
+</div>
+<div class="line fig"><span id="where"></span><button class="under" id="signs">Hide labels</button></div>
+</div>
+<aside><div aria-live="polite"><div class="kicker" id="time"></div><h1 id="title"></h1><p id="caption"></p><p id="echo"></p></div>
+<div id="links"></div><div id="hint"></div></aside>
+</main>
+<footer><a style="color:inherit" href="./">Play the walk</a><span>Across the Square · A picture book</span><div><button class="under" id="redo">Restart</button>　<button class="under" id="info">About</button></div></footer>
+</div>
+<dialog id="paper" aria-labelledby="subject"><div class="line"><span class="kicker" id="stamp"></span><button class="under" id="close">Close ×</button></div><h2 id="subject"></h2><div id="content"></div></dialog>
+<script>
+const el=id=>document.getElementById(id), art=[...document.querySelectorAll('#painting img')],noMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const words={
+ square:['Village entrance','Across the square','A dog runs toward the fountain with an envelope. On the far side of the square, people are setting out chairs.'],
+ water:['Goose Fountain','By the fountain','A paper boat circles the goose. The florist opens her door. Across the square, a projector starts to hum.'],
+ shop:['Flower shop','Under the red awning','“On your way to the movies? Just past the fountain.” The florist sets down her bouquet.'],
+ show:['Open-air cinema','One seat left','The lights come on. There’s an envelope on an empty chair just behind my friends.']
+};
+const journey=['square','water','shop','show'];
+const story=['A little dog trotted across the square with a letter in its mouth. I followed.','The dog stopped at Goose Fountain. Someone called my name from the flower shop.','“See that white sheet across the square? Tonight it’ll be our cinema.” Through the door, I could see the first row of chairs.','The sun went down and the bulbs lit up. The dog had already found a seat. On the next chair was my letter.'];
+const POI={
+ square:[['shop','Florist',14,42,18,27],['water','Fountain',45,58,16,15],['show','Cinema',79,44,19,19],['mail','Letter',25,85,12,13]],
+ water:[['shop','Florist',14,42,18,28],['show','Cinema',79,44,19,20],['square','Entrance',18,79,13,13],['boat','Paper boat',40,60,13,11]],
+ shop:[['mail','Letter',28,86,14,12],['water','Square',60,53,15,12],['show','Cinema',76,42,13,17],['bouquet','Bouquet',28,51,14,18]],
+ show:[['water','Square',10,40,13,18],['ticket','Envelope',33,91,15,12],['end','Watch',46,35,30,21]]
+};
+const scene={square:0,water:0,shop:1,show:2};
+let current='square',mode='walk',hidden=false,visited=false,read=false,done=false,trail=[],frame=0,paused=false,waiting=0;
+const paths={square:[[380,915],[380,833],[455,769],[580,717],[691,709]],shop:[[306,548],[316,612],[431,679],[560,709],[691,709]],show:[[1079,600],[1006,642],[907,696],[790,723],[691,709]],water:[[691,709]]};
+const destination={shop:'Visit the florist',show:'Walk to the cinema',water:'Stop by the fountain',square:'Return to the square',mail:'Open the letter',ticket:'Open the envelope',bouquet:'Look at the bouquet',boat:'Check the paper boat',end:'Watch the film'};
+function button(text,fn,cls=''){const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=fn;return b}
+function add(label,fn,cls=''){el('links').append(button(label,fn,cls))}
+function stop(){cancelAnimationFrame(frame);clearTimeout(waiting);paused=false;el('route').innerHTML=''}
+function render(){
+ const k=current,i=journey.indexOf(k),book=mode==='book',v=words[k];
+ art.forEach((a,j)=>{a.classList.toggle('on',scene[k]===j);a.setAttribute('aria-hidden',String(scene[k]!==j))});
+ el('walk').setAttribute('aria-pressed',String(!book));el('book').setAttribute('aria-pressed',String(book));
+ el('time').textContent=book?'Page '+(i+1)+' / '+v[0]:'Explore / '+v[0];el('title').textContent=v[1];
+ el('caption').textContent=book?story[i]:v[2];el('echo').textContent=k==='show'&&done?'“Aren’t you staying for the next one?” My friend unfolds my ticket.':k==='shop'&&visited?'The ribbon matches the seal on the letter.':k==='square'&&read?'“Meet me under the big tree at dusk.”':'';
+ el('spots').replaceChildren();el('route').innerHTML='';el('links').replaceChildren();
+ el('signs').hidden=book;el('signs').textContent=hidden?'Show labels':'Hide labels';el('spots').classList.toggle('min',hidden);
+ el('where').textContent=book?(i+1)+' / 4　·　'+v[0]:trail.slice(-3).map(a=>words[a][0]).join('　›　');
+ if(book){
+   el('hint').textContent='Turn the page with the left and right keys, or switch to Explore.';
+   if(k==='show'){add(done?'Check the ticket':'Watch the film',()=>act('end'),'major');add('Envelope on the chair',()=>act('ticket'),'letter')}
+   else add('Next · '+words[journey[i+1]][0],()=>turn(1),'major');
+   if(i>0)add('Previous page',()=>turn(-1));
+   if(k==='shop')add('Letter on the counter',()=>act('mail'),'letter');
+   if(k==='show')add('First page',()=>go('square',true));
+ }else{
+   el('hint').textContent=k==='square'||k==='water'?'Choose a place and follow the footprints, or select Read to turn the pages.':'Choose a place or an object. Go back to the square to try another path.';
+   POI[k].forEach(([key,label,x,y,w,h])=>{
+    const b=button('',()=>act(key));b.setAttribute('aria-label',destination[key]);b.innerHTML='<span>'+label+'</span>';Object.assign(b.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});el('spots').append(b);
+   });
+   let options={square:['shop','water','show','mail'],water:['shop','show','boat','square'],shop:['show','water','mail','bouquet'],show:['ticket','end','water','shop']}[k];
+   options.forEach((key,j)=>add(key==='end'&&done?'Check the ticket':key==='shop'&&k==='show'?'Back to the shop':destination[key],()=>act(key),j===0?'major':''));
+   if(k==='water')mark(691,709);
+ }
+}
+function mark(x,y){el('route').innerHTML='<circle cx="'+x+'" cy="'+y+'" r="16" fill="#fffdf5" stroke="#21534c" stroke-width="4"/><circle cx="'+x+'" cy="'+y+'" r="7" fill="#21534c"/>'}
+function arrive(to){current=to;paused=false;if(trail.at(-1)!==to)trail.push(to);render()}
+function go(to,direct=false){
+ stop();if(direct||noMotion()||mode==='book'){arrive(to);return}
+ const path=paths[current].concat(paths[to].slice(0,-1).reverse());if(path.length<2){arrive(to);return}
+ paused=true;art.forEach((a,j)=>a.classList.toggle('on',j===0));el('spots').replaceChildren();el('links').replaceChildren();
+ el('title').textContent=destination[to];el('caption').textContent=current==='shop'?'I step outside and walk to the fountain.':to==='shop'?'I see a bicycle outside the flower shop.':'Chairs scrape against the cobbles by the fountain.';
+ el('time').textContent='Crossing the square';el('echo').textContent='';el('hint').textContent='You can change your destination on the way.';
+ add('Skip the walk',()=>go(to,true),'major');if(to!=='water')add('Stop at the fountain',()=>go('water',true));
+ const lens=[0];for(let j=1;j<path.length;j++)lens.push(lens.at(-1)+Math.hypot(path[j][0]-path[j-1][0],path[j][1]-path[j-1][1]));
+ const total=lens.at(-1),ms=800+total*1.55;
+ function point(d){let j=1;while(j<lens.length-1&&lens[j]<d)j++;let a=path[j-1],b=path[j],t=(d-lens[j-1])/(lens[j]-lens[j-1]);return [a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),Math.atan2(b[1]-a[1],b[0]-a[0])]}
+ let t0;function tick(t){if(t0===undefined)t0=t;let ratio=Math.min(1,(t-t0)/ms),len=ratio*total;let g='';
+ for(let s=0,j=0;s<len;s+=24,j++){
+  let [x,y,theta]=point(s),side=j%2?5:-5;g+='<g transform="translate('+x+' '+y+') rotate('+(theta*180/Math.PI)+') translate(0 '+side+')" fill="#244f42" stroke="#fffdf5" stroke-width="1.7"><ellipse cx="4" rx="6.8" ry="4.4"/><circle cx="-5" r="3.3"/></g>'
+ }
+ const [x,y]=point(len);el('route').innerHTML=g+'<circle cx="'+x+'" cy="'+y+'" r="11" fill="#923623" stroke="white" stroke-width="4"/>';
+ if(ratio<1)frame=requestAnimationFrame(tick);else waiting=setTimeout(()=>arrive(to),180)
+ }
+ frame=requestAnimationFrame(tick);
+}
+function turn(v){const next=journey[journey.indexOf(current)+v];if(next)go(next,true)}
+function popup(name,stamp,html){el('stamp').textContent=stamp;el('subject').textContent=name;el('content').innerHTML=html;el('paper').showModal()}
+function act(key){
+ if(paused)return;
+ if(journey.includes(key)){go(key);return}
+ if(key==='mail'||key==='ticket'){
+  read=true;render();popup(key==='ticket'?'Tonight’s ticket':'Friday’s invitation',key==='ticket'?'OPEN-AIR CINEMA':'FROM THE SQUARE',key==='ticket'?'<p class="letterbody">Friday at seven<br>Under the tree by Goose Fountain</p><p>I sat down. The little dog jumped onto the next chair.</p>':'<p class="letterbody">Meet me under the big tree at dusk.<br>Walk past the fountain and look for the white sheet.</p><p>Stop by the flower shop on the way. You can see the cinema from the doorway.</p>');
+  const row=document.createElement('div');row.className='pair';
+  if(key==='ticket')row.append(button('Watch the film',()=>{el('paper').close();act('end')},'major'));
+  else row.append(button('Walk to the cinema',()=>{el('paper').close();go('show')},'major'));
+  el('content').append(row)
+ }else if(key==='boat')popup('A paper boat','GOOSE FOUNTAIN','<p>As the little boat tips over, I spot a projector drawn on the back. I wonder if the projectionist folded it.</p>');
+ else if(key==='bouquet'){visited=true;render();popup('A single rose','AT THE FLORIST','<p>The florist ties a ribbon around the stems. Beside the scissors is an envelope just like the one the dog was carrying.</p>')}
+ else if(key==='end'){done=true;render();popup('“Aren’t you staying for the next one?”','AFTER THE FIRST FILM','<p>My friend holds our tickets side by side. The little 2 means there’s a second film.</p><div id="stubs"><div class="ticket"><b>My ticket</b><div class="color" id="bg"><i id="fg" class="mark">2</i></div></div><div class="ticket"><b>Original print</b><div class="color" style="background:#28a68b"><i class="mark" style="color:#e04f90">2</i></div></div></div><label for="amount">Compare the same ticket</label><input id="amount" min="0" max="100" type="range" value="100"><div class="line small"><span>Original</span><span>Deutan simulation</span></div><p class="small">The ink is the same on both tickets. The slider changes the color simulation on the left.</p><div class="pair"><button id="again">Back to the square</button><button class="major" id="leave">Stay for the film</button></div>');
+ el('amount').oninput=colors;colors();el('again').onclick=()=>{el('paper').close();go('square')};el('leave').onclick=()=>{el('paper').close();el('echo').textContent='I sat down beside my friend. On the screen, stars fell over our clock tower.'};
+ }
+}
+const samples=[[1, 0, 0, 0, 1, 0, 0, 0, 1], [0.866435, 0.177704, -0.044139, 0.049567, 0.939063, 0.01137, -0.003453, 0.007233, 0.99622], [0.760729, 0.319078, -0.079807, 0.090568, 0.889315, 0.020117, -0.006027, 0.013325, 0.992702], [0.675425, 0.43385, -0.109275, 0.125303, 0.847755, 0.026942, -0.00795, 0.018572, 0.989378], [0.605511, 0.52856, -0.134071, 0.155318, 0.812366, 0.032316, -0.009376, 0.023176, 0.9862], [0.547494, 0.607765, -0.155259, 0.181692, 0.781742, 0.036566, -0.01041, 0.027275, 0.983136], [0.498864, 0.674741, -0.173604, 0.205199, 0.754872, 0.039929, -0.011131, 0.030969, 0.980162], [0.457771, 0.731899, -0.18967, 0.226409, 0.731012, 0.042579, -0.011595, 0.034333, 0.977261], [0.422823, 0.781057, -0.203881, 0.245752, 0.709602, 0.044646, -0.011843, 0.037423, 0.974421], [0.392952, 0.82361, -0.216562, 0.263559, 0.69021, 0.046232, -0.01191, 0.040281, 0.97163], [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881]];
+function colors(){const z=Number(el('amount').value)/10,low=Math.floor(z),part=z-low;const m=samples[low].map((q,j)=>q*(1-part)+samples[Math.min(10,low+1)][j]*part);
+ function tint(s){const channels=s.match(/../g).map(h=>parseInt(h,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);return '#'+[0,3,6].map(i=>channels.reduce((a,x,j)=>a+m[i+j]*x,0)).map(x=>Math.round(255*Math.min(1,Math.max(0,x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055))).toString(16).padStart(2,'0')).join('')}
+ el('bg').style.background=tint('28a68b');el('fg').style.color=tint('e04f90')}
+function switchMode(n){stop();mode=n;render()}
+el('walk').onclick=()=>switchMode('walk');el('book').onclick=()=>switchMode('book');
+el('signs').onclick=()=>{if(!paused){hidden=!hidden;render()}};el('close').onclick=()=>el('paper').close();
+el('redo').onclick=()=>{visited=read=done=hidden=false;trail=[];go('square',true)};
+el('info').onclick=()=>popup('Two ways to explore','Through Many Eyes','<p><b>Explore.</b> Choose a place in the picture and follow the footprints. Stop by the fountain or take another path.</p><p><b>Read.</b> Turn the pages with the arrow keys. The square and the fountain share one picture.</p><p class="small">The ticket comparison uses a deutan simulation based on Machado et al. (2009). Individual experiences vary.</p><a href="./">Play the illustrated walk</a>');
+document.addEventListener('keydown',e=>{if(!el('paper').open&&mode==='book'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}});
+arrive('square')
+</script></body></html>

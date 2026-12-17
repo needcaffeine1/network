@@ -1,0 +1,81 @@
+.villager,.quietSquare,.detail,.patron,.villager>i{position:absolute;pointer-events:none}
+.villager{aspect-ratio:3/4;transform:translate(-50%,-96%);isolation:isolate}
+.villager:before{content:"";position:absolute;inset:93% 15% -1%;background:radial-gradient(ellipse,#55332854,transparent 69%)}
+.villager>i{inset:0 auto auto 0;width:100%;height:100%;background:url(places/cast.png) no-repeat 0 0/400% 200%;transform:scaleX(var(--face));filter:drop-shadow(0 1px .5px #6437114a)}
+.villager.postman>i{background-image:url(people.png)}
+.quietSquare{inset:0;width:100%;height:100%;clip-path:inset(56% 70% 12% 10%)}
+.quietSquare.bench{clip-path:inset(56% 21% 16% 59%)}
+.patron{width:72%;left:14%;bottom:27%;aspect-ratio:384/446;background:url(people.png) 0 95%/400% 230% no-repeat}
+#scenePage .neighbour{position:absolute;min-height:0;transform:translate(-50%,-50%);border-radius:45%;z-index:2}
+#scenePage .neighbour:is(:hover,:focus-visible,[aria-expanded=true]){box-shadow:0 0 1.2rem .2rem #fffac99c,inset 0 0 1rem #ffe6aa44}
+.neighbour.inviting:before,.neighbour:is(:hover,:focus-visible):after{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px) rotate(-3deg);background:#fffaf0;color:#653e26;border:1px solid #946f46;border-radius:58% 45% 50% 20%;box-shadow:1px 2px 3px #683e2326}
+.neighbour.inviting:before{content:"···";padding:0 6px 2px;font:bold 18px/1 Georgia;letter-spacing:1px}
+.neighbour:is(:hover,:focus-visible):after{content:attr(data-name);font:italic 16px/1.2 Georgia;white-space:nowrap;padding:5px 11px;border-radius:6px 6px 6px 1px}
+.neighbour:is(:hover,:focus-visible,[aria-expanded=true]):before{display:none}
+.conversation{position:absolute;z-index:4;width:min(48%,310px);padding:16px 20px;background:#fffaed;color:#513f2e;outline:1px solid #caae80;outline-offset:-5px;box-shadow:0 6px 19px #49271242;transform:rotate(-1deg);font:17px/1.4 Georgia,serif;max-height:88%;overflow:auto}
+.conversation b{color:var(--rust);font:italic bold 19px Georgia,serif}
+.conversation p{margin:.5em 0}
+.conversation button{display:inline-flex;color:var(--forest);font:bold 15px Georgia,serif;border-bottom:1px solid #b79e78;margin-right:10px;min-height:32px}
+.conversation .dismissLine{position:absolute;top:4px;right:0;border:none;font-size:24px;width:32px}
+.conversation button:hover{color:var(--rust)}
+.ripple{width:5.2%;aspect-ratio:3;border:1.5px solid #fff;border-radius:100%;animation:surface 2.4s ease-out infinite}
+.ripple.second{animation-delay:-1.2s}
+@keyframes surface{from{transform:translate(-50%,-50%) scale(.25)}to{transform:translate(-50%,-50%) scale(1.55);opacity:0}}
+.water{width:.34%;height:.97%;border-radius:100%;background:#b6e0ee;box-shadow:0 0 1px #437987;animation:pour .78s infinite ease-in}
+@keyframes pour{0%{opacity:0}15%{opacity:1}100%{transform:translate(var(--dx),520%);opacity:0}}
+.steam{width:1.4%;height:3.8%;border-left:1.6px solid #fff;border-radius:100%;animation:steam 2s infinite}
+@keyframes steam{0%{opacity:0}30%{opacity:.92}100%{transform:translate(50%,-145%);opacity:0}}
+.purr:after{content:'♪';color:#7d4832;font:20px Georgia}
+@media(max-width:720px){
+ .conversation{padding:12px 14px;width:min(72%,280px);font-size:15px;transform:none}
+ .conversation p{margin:5px 0}.conversation b{font-size:16px}
+ .conversation button{margin-right:8px;font-size:14px}
+ .neighbour.inviting:before{font-size:14px;padding:0 4px 2px}
+}
+@media(prefers-reduced-motion:reduce){.detail{display:none}}
+.inTransit{position:absolute;z-index:3;pointer-events:none;filter:drop-shadow(1px 3px 2px #63331844)}
+.inTransit .prop,.inTransit .folded,.inTransit .cameraArt{width:100%;display:block}
+#framePage .conversation{display:block;height:auto;min-height:0;margin:0;box-sizing:border-box}
+#framePage .conversation button{width:auto;flex:none;padding:3px 0}
+#framePage .conversation .dismissLine{width:32px;padding:0}
+#framePage .conversation p{font:inherit;margin:.5em 0}
+#scenePage.busyCast{pointer-events:none}
+#scenePage.busyCast .neighbour{visibility:hidden}
+.itinerary{display:flex;align-items:baseline;flex-wrap:wrap;margin:24px 0 0;gap:6px 0;padding:0;list-style:none;color:#705f4c;font:italic 15px/1.4 Georgia,serif}
+.itinerary li:not(:last-child):after{content:'›';padding:0 7px;color:#ac8656}
+.itinerary [aria-current]{color:var(--rust);font-weight:bold;text-decoration:underline;text-underline-offset:4px}
+.carrying{display:flex;align-items:center;gap:14px;margin:-4px 0 18px;font:italic 17px Georgia,serif;color:#604d35}
+.parcel{width:60px;flex:none;transform:rotate(-6deg);filter:var(--wash) drop-shadow(0 2px 1px #613a1c38)}
+.inTransit .snapshot,.parcel .snapshot{width:100%;padding:4%;margin:0;line-height:0}
+.inTransit .snapshot figcaption,.parcel .snapshot figcaption{display:none}
+.littleStub,.seatNumber{display:grid;place-items:center;background:#fff4d4;outline:1px solid #976349;outline-offset:-3px;box-shadow:1px 2px 2px #63381d44;color:#76371b;font:bold 12px/1 Georgia,serif;white-space:nowrap}
+.littleStub{aspect-ratio:2.1;border-left:6px solid #b05335;font-size:9px}
+.inTransit .littleStub{font-size:0}
+.counterBag,.chosenBook{position:absolute;width:7%;left:64%;bottom:50%;pointer-events:none;filter:drop-shadow(0 2px 1px #63331844)}
+.chosenBook{left:67%;width:8%;bottom:36%;transform:rotate(6deg)}
+.giftBook{position:relative;display:block;width:100%}
+.giftBook .bookMark{position:absolute;width:36%;height:auto;top:-6%;right:6%;transform:rotate(8deg)}
+.seatNumber{position:absolute;z-index:2;top:10%;left:26%;width:48%;aspect-ratio:1.5;font-size:clamp(10px,1.3vw,18px);font-style:normal}
+.album #friday .print.fountain,.album .snapshot .print.fountain{background-image:url(places/square.webp)}
+.album #friday .print.shopkeeper,.album .snapshot .print.shopkeeper{background-image:url(places/florist.webp)}
+.album .snapshot .print.postman{background-image:url(places/square.webp)}
+.album #friday .florist{background-image:url(places/florist.webp)}
+.album #friday .gardenView{background-image:url(places/florist.webp)}
+.album .cinemaPage .seatCrowd{position:absolute;inset:0;pointer-events:none}
+.album .cinemaPage .seatCrowd .foldChair{bottom:23%}
+.album #margin .itinerary{padding-bottom:4px}
+@media(max-width:720px){.itinerary{margin:16px 0 0}.carrying{margin:0 0 12px}.parcel{width:48px}.seatNumber{outline-offset:-1px}}
+.villager.bearingGift:not(.isWalking)>i{clip-path:polygon(0 0,100% 0,100% 26%,80% 26%,80% 39%,100% 39%,100% 100%,0 100%)}
+.handBook{position:absolute;left:72%;top:18%;width:36%;transform:rotate(9deg);filter:drop-shadow(1px 2px 1px #59371955)}
+.isWalking .handBook{display:none}
+.inTransit .littleStub+.littleStub{position:absolute;width:100%;left:17%;top:14%;transform:rotate(-19deg)}
+#scenePage .hit.linked:not(:focus-visible),#scenePage .hit:hover{background:radial-gradient(ellipse,#fff4c12e 10%,transparent 67%);box-shadow:none}
+#scenePage .hit:focus-visible{outline:2px solid #9e5434}
+#scenePage .neighbour.inviting:before{cursor:pointer}
+#scenePage .hit.linked:not(:hover):after{content:"";width:9px;height:9px;border-radius:100%;background:#ffe8aa;box-shadow:0 0 0 1px #815031,0 0 0 3px #fffbef,0 0 8px 5px #fdde8166}
+body:has(#scenePage.busyCast) .hit.linked:after{display:none}
+@media(max-width:500px){
+ #framePage .conversation{padding:10px 12px}
+ #framePage .conversation p{margin:.25em 0}
+ #framePage .conversation button{min-height:29px}
+}

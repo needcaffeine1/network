@@ -1,0 +1,224 @@
+/* Watercolour cut-outs, each a sixth of its original transparent sheet. */
+.prop,.delight{display:block;aspect-ratio:1;width:100%;background:url(errands.png) 0 0/300% 200% no-repeat;pointer-events:none}
+.moonbook{background-position:50% 0}.birdbook{background-position:100% 0}
+.booth{background-position:0 100%}.sack{background-position:50% 100%}.tongs{background-position:100% 100%}
+.delight{background-image:url(cafe.png);background-position:var(--col) 0}
+.delight.juice{background-position-y:100%}
+#friday.delivery{overflow:auto}
+#friday.delivery .deliveryText{left:6.5%;width:min(48%,670px);top:50%;transform:translateY(-50%)}
+#friday .deliveryText h2{font-size:clamp(34px,4.3cqw,64px)}
+#friday .deliveryText p{font-size:clamp(17px,1.55cqw,24px);max-width:25em}
+#friday .storyChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:3cqh;gap:10px}
+#friday .storyChoices button{width:100%;min-height:clamp(62px,9cqh,96px);padding:9px 12px;gap:9px;font-size:clamp(16px,1.43cqw,23px);line-height:1.15;flex-direction:row;text-align:left;justify-content:flex-start}
+#friday .storyChoices i{display:block;width:clamp(36px,4.35cqw,63px);flex:none}
+#friday .storyChoices small{letter-spacing:.075em;margin-bottom:3px}
+#friday .storyChoices button:last-child{grid-column:1/-1;width:calc(50% - 5px)}
+#friday .storyChoices button:focus-visible{outline-offset:1px}
+#friday #receive{height:min(90cqh,56cqw);left:55%}
+.errand #mail,.errand #show{display:none!important}
+.errand:not(.inStory) .toplabel b{display:none}
+#friday.storyNote,#friday.tableScene{display:flex;flex-direction:column;align-items:center;isolation:isolate;overflow-x:hidden;padding:22px 12px;background:#f6e5c3}
+.canTune #friday:is(.storyNote,.tableScene){padding-top:65px}
+.storyPaint{position:absolute;inset:0;z-index:-1;background:linear-gradient(#462a111f,#3c261249),url(square.png) center/cover no-repeat;pointer-events:none}
+.tower{background-position:55% top;background-size:auto,max(180%,220cqh) auto}
+.terrace{background-position:6% 42%;background-size:auto,max(210%,195cqh) auto}
+.screenDay{background-position:94% 49%;background-size:auto,max(165%,180cqh) auto}
+.filmNight{background:linear-gradient(#30231917,#251d2e6e),url(cinema.png) 50% 44%/cover}
+#friday.storyNote article,#friday.tableScene article{text-align:center;margin:auto;width:min(100%,510px);padding:clamp(17px,3cqw,33px);box-shadow:0 9px 35px #331e1340,inset 0 0 0 6px #fff9e8,inset 0 0 0 7px #d5bf8c}
+#friday.tableScene article{width:min(100%,645px);padding:clamp(16px,2.3cqw,26px)}
+#friday.tableScene h2{font-size:clamp(21px,2.5cqw,28px);margin:5px 0 8px}
+#friday.tableScene .ends{margin-top:12px}
+#friday.tableScene p{margin:6px auto}
+#friday .storyPaint+article small{line-height:1.4}
+#friday.storyNote .cameraArt{width:min(58%,28cqh);margin:15px auto}
+.keepsake{width:min(52%,24cqh,204px);margin:13px auto;transform:rotate(-5deg)}
+#friday .keepsake .cameraArt{width:100%}
+.walkers{margin:auto;width:min(60%,34cqh);aspect-ratio:1.12;background:url(garden.png) 0% 100%/300% auto;mix-blend-mode:multiply}
+#friday .stationTop,#friday .stationBottom{background-color:#fff9eb}
+#friday .dock[aria-pressed=true]{background:transparent}
+#friday .dock.picked:after{content:'✓';position:absolute;top:0;left:2%;border-radius:50%;background:#254637;border:3px double #fff6dc;color:#fff8e6;width:1.35em;line-height:1.35;font-size:clamp(22px,3cqw,38px)}
+#friday .dock .status{top:80%}
+#friday .pair{margin:18px auto;width:min(100%,335px)}
+#friday .pair .stub{margin:5px auto;transform:rotate(-3deg)}
+#friday .pair .stub+ .stub{transform:rotate(3deg)}
+#friday .pair .stub strong{width:30%;display:grid;place-content:center;background:#f6d79a;font:700 35px Georgia}
+#friday .pair .stub b{font-size:18px}
+#friday .pair .stub small{font-size:11px}
+#friday .pair .stub>div{padding:7px 11px}
+.seatKey{display:flex;gap:clamp(7px,2cqw,19px);align-items:center;justify-content:center;flex-wrap:wrap;font-size:14px}
+.seatKey span{display:flex;align-items:center;gap:5px}
+.screenLine{margin:12px auto 7px;border-top:3px double #99774d;border-radius:50% 50% 0 0;padding-top:7px;font:600 12px Georgia;letter-spacing:.19em;color:#805b3a;width:91%}
+.seatPlan{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 auto 12px;width:min(100%,65cqh,475px);min-width:min(100%,300px)}
+#friday .chair{min-height:48px;flex-direction:column;gap:2px;font:600 14px Georgia;border-radius:5px;padding:4px 0;color:#493422}
+#friday .chair[aria-pressed=true]{background:none;color:#493422}
+#friday .chair:hover{box-shadow:inset 0 0 0 1px #af8957;background:#ffefcf}
+.chair i,.seatKey i{width:min(85%,6.4cqh,52px);min-width:min(90%,31px);aspect-ratio:1.23;border-radius:30% 30% 15% 15%;border:1.25px solid #70472d;display:grid;place-content:center;color:#201c13;font:700 clamp(18px,2.3cqw,28px)/1 Georgia;box-shadow:inset 0 -5px 0 #592c2430,0 2px 0 #845932;background-image:linear-gradient(112deg,#fff2,transparent 40%,#4321);text-shadow:0 0 3px #fff}
+.seatKey i{width:21px;min-width:0;height:20px;font-size:16px;box-shadow:none}
+.ink0{background-color:#5f9b66}.ink1{background-color:#cf544a}.ink2{background-color:#f3c342}
+#friday .boothPage .fineprint{max-width:30em}
+#friday .boothPage #requested{font-size:17px}
+#friday .sweetPage{width:min(100%,760px)}
+.shopTray{display:grid;grid-template-columns:44% 54%;gap:2%;align-items:center;margin:12px auto;position:relative;width:min(100%,89cqh);max-width:680px}
+.candyGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;padding:3%;border:4px double #ae7547;background:#f0d29b;box-shadow:inset 0 3px 9px #86472245,1px 3px 4px #85512a31;border-radius:14px}
+#friday .shopTray button{display:block;position:relative;width:100%;min-width:0;border-radius:12px}
+#friday .shopTray button:not(:disabled):hover .treat{transform:translateY(-4%)}
+#friday .shopTray button[aria-pressed=true]{background:#fff5d8;outline:2px dashed #805832;outline-offset:-2px;color:#412910}
+#friday .shopTray button[aria-pressed=true]:after{content:'✓';position:absolute;top:0;right:0;border-radius:50%;background:#274c3a;color:white;width:1.4em;line-height:1.4}
+.treat{position:relative;display:block;width:100%;transition:transform .16s}
+.treat b,.candyGrid em{display:block;position:absolute;left:50%;transform:translate(-50%,-50%) rotate(-3deg);top:61%;padding:4px 7px;background:#fff6df;color:#462518;border:1px solid #9c6832;box-shadow:0 2px 1px #6638194a;font:italic bold clamp(13px,1.4cqw,18px) Georgia}
+.treat svg{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:48%;width:48%;fill:#fff8de;stroke:#422f1f;stroke-width:2.2}
+#friday .candyGrid em{position:static;transform:none;margin:-6% 0 3px;font:600 clamp(11px,1.17cqw,15px) Georgia;padding:1px 0;border:0;box-shadow:none}
+#friday .cupRow{display:flex;align-items:center;justify-content:center}
+.packed{display:flex;align-items:center;justify-content:center;border-top:1px dashed #b99861;padding-top:6px;margin:11px 0 0 8%}
+.packed .prop{width:35%;transform:rotate(6deg)}
+#order{display:flex;width:61%;min-height:45px;align-items:center;justify-content:center}
+#order .treat{width:33%}#order b{display:none}
+#tongs{position:absolute;width:19%;left:36%;bottom:1%;filter:var(--tint) drop-shadow(2px 3px 2px #61371745)}
+.receipt{display:flex;justify-content:center;margin:auto;align-items:center;width:min(100%,345px)}
+.receipt .treat{width:27%}.receipt .treat:last-child{width:42%}
+#friday .aids button{font-size:14px;padding:5px 10px;min-height:36px}
+#friday .aids [aria-pressed=true],#friday #showMarks[aria-pressed=true],#friday #labels[aria-pressed=true]{background:#27483d;color:white}
+#friday .reel .projection.ocean{animation-fill-mode:forwards}
+#friday .reel:has(#taste) .projection{animation:none}
+#friday .bookPage{width:min(100%,790px)}
+.bookRow{display:flex;align-items:center;margin:18px 0}
+.bookRow button{width:33%;transform:rotate(-5deg)}
+.bookRow button+button{transform:translateY(-6%) rotate(2deg)}
+.bookRow button:last-child{transform:rotate(7deg)}
+.bookRow button span{width:100%;transition:translate .2s}
+.bookRow button:is(:hover,:focus-visible) span{translate:0 -7%}
+.bookMark{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(2px 4px 2px #64401e35)}
+#friday .studioPage{display:grid;grid-template-columns:36% minmax(0,1fr);align-items:center;gap:4%;width:min(100%,745px)}
+.markHolder{width:min(100%,30cqh);margin:auto}
+.bookMark [data-region][role]{cursor:pointer}
+.bookMark [data-region][role]:is(:focus-visible,:hover){stroke:#241c19;stroke-width:3;outline:0;stroke-dasharray:4 3}
+.pencils{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin:28px auto 10px;max-width:360px}
+.pencils button{width:100%;height:clamp(90px,19cqh,160px);align-items:flex-end;border-radius:6px;padding-block:6px}
+#friday .pencils [aria-pressed=true]{background:#f6e3bc;outline:1px dashed #5b3c22}
+.pencils button span{position:relative;display:block;width:65%;max-width:22px;height:90%;border-radius:2px 2px 4px 4px;border:1px solid #785e3b;border-bottom:5px double #e7c597;background:linear-gradient(90deg,#41241038 15%,transparent 15% 65%,#fff5d964 66% 80%,#35241129 80%),var(--lead)}
+.pencils button span:before{content:'';position:absolute;bottom:98%;left:-1px;width:calc(100% + 2px);height:24px;background:linear-gradient(var(--lead) 32%,#f4cf99 33%);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.pencils button:is([aria-pressed=true],:hover) span{translate:0 -7px}
+.tuckedGift{position:relative;display:grid;place-items:center;margin:16px auto;width:min(85%,42cqh,300px)}
+.tuckedGift .prop{transform:rotate(-9deg);clip-path:inset(0 0 3%)}
+.tuckedGift svg{position:absolute;right:5%;width:50%;transform:rotate(9deg)}
+.singleMark{width:min(42%,18cqh,152px);margin:0 auto}
+.sideBySide{display:flex;justify-content:space-around;gap:10px;margin:12px auto 15px}
+.sideBySide div{width:46%;font:italic 19px Georgia}
+.sideBySide span{font:14px 'Trebuchet MS',sans-serif}
+.sideBySide svg{width:min(100%,22cqh,180px);margin:6px auto}
+@container(max-width:850px){
+ #friday .storyChoices button{gap:5px;padding:9px}
+ #friday .storyChoices i{width:32px}
+ #friday.delivery .deliveryText{width:53%;left:4%}
+}
+@container(max-aspect-ratio:1/1){
+ #friday.delivery .deliveryText{top:6%;width:94%;left:3%;transform:none}
+ #friday .deliveryText p{margin:auto;max-width:95%}
+ #friday .storyChoices{width:min(100%,560px);margin:15px auto;gap:7px}
+ #friday .storyChoices button{font-size:clamp(14px,3.8cqw,19px);min-height:60px}
+ #friday .storyChoices button:last-child{width:calc(50% - 4px)}
+ #friday .storyChoices i{width:clamp(25px,8cqw,45px)}
+ #friday #receive{left:64%;bottom:0;height:min(53cqh,85cqw,calc(100cqh - 290px))}
+}
+@container(max-width:580px){
+ #friday .studioPage{display:flex;flex-direction:column;gap:5px}
+ .markHolder{width:min(30%,17cqh)}
+ #friday .pencilCase p,#friday .bookPage p{font-size:15px}
+ .pencils{margin-top:20px}.pencils button{height:66px}.pencils button span:before{height:16px}
+ #friday .pencilCase h2{margin:3px 0}
+ .seatKey{font-size:12px;gap:7px}.seatKey span{gap:2px}.seatKey i{width:16px;height:16px}
+ .shopTray{grid-template-columns:1fr;gap:7px}
+ .candyGrid{grid-template-columns:repeat(3,1fr);width:min(100%,261px);margin:auto;padding:3px}
+ .candyGrid .treat{width:min(100%,10cqh);margin:auto}
+ .cupRow{width:min(100%,360px);margin:auto}
+ .packed{display:none}#tongs{width:25%;bottom:35%;left:72%}
+ .treat b{font-size:12px;padding:3px 4px}
+ #friday .aids button{font-size:13px;padding:5px 7px}
+ #friday.tableScene .ends{margin-top:7px}
+ #friday .storyChoices small{font-size:10px}
+}
+@container(max-height:495px) and (min-aspect-ratio:1/1){
+ #friday.delivery .deliveryText{width:63%;left:3%;top:9%;transform:none;position:relative;padding-bottom:26px}
+ #friday .deliveryText h2{font-size:29px;margin:6px 0}
+ #friday .deliveryText p{font-size:15px}
+ #friday .storyChoices{gap:6px;margin-top:10px}
+ #friday .storyChoices button{min-height:46px;font-size:15px;padding:6px 9px}
+ #friday .storyChoices i{width:29px}
+ #friday #receive{height:78cqh;left:67%}
+ #friday .studioPage .markHolder{width:77%}
+ .sideBySide svg,.singleMark{width:110px}
+ .shopTray{width:min(100%,510px)}
+}
+@media(prefers-reduced-motion:reduce){#friday .treat,.bookRow button span{transition:none}}
+#friday.tableScene .sweetPage{width:min(100%,760px)}
+#friday.tableScene .studioPage{width:min(100%,745px)}
+#friday.tableScene .bookPage{width:min(100%,790px)}
+#friday .screenLine{text-align:center}
+#friday #tongs{left:39%;bottom:-1%;width:16%}
+@container(max-width:580px){
+ #friday #tongs{left:auto;right:0;bottom:29%;width:19%}
+ .packed{display:flex;margin:3px auto 0;border:0;padding:0;height:48px;width:180px}
+ .packed .prop{width:28%}
+ #order{width:72%}
+ .candyGrid .treat{width:min(100%,8cqh)}
+ .cupRow{width:min(100%,310px)}
+ .candyGrid{width:min(100%,240px)}
+ #friday .shopTray{margin:8px auto}
+ #friday .sweetPage{padding-inline:12px}
+}
+.parts{display:none}
+.ticketWallet{width:min(62%,27cqh);margin:27px auto;transform:rotate(-6deg)}
+.treat b{white-space:nowrap}
+#friday .tuckedGift{margin:25px auto}
+#friday .sweetPage .aids button{padding-inline:7px}
+@media(max-width:700px),(max-height:540px) and (orientation:landscape){
+ .errand:not(.inStory) .toplabel b{display:inline}
+ .errand:not(.inStory) .toplabel{max-width:39%;line-height:1.1}
+ .errand:not(.inStory) #distance{display:none}
+}
+@container(max-aspect-ratio:1/1){
+ #friday.delivery .deliveryText{top:max(54px,7%)}
+ #friday #receive{height:min(48cqh,77cqw,calc(100cqh - 315px))}
+}
+@container(max-width:580px){
+ #friday #tongs{width:47px;bottom:0;left:calc(50% - 128px)}
+ .markHolder{width:min(38%,19cqh)}
+ .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+ #friday .parts button{min-height:33px;border:1px solid #b39a6b;border-radius:5px;font-size:14px}
+ #friday .pencilCase #pencilNote{font-size:13px}
+ #friday .sweetPage .aids{gap:4px}
+ #friday .sweetPage .aids button{font-size:12px;padding-inline:4px}
+ #friday .sweetPage .treat b{font-size:12px;padding:3px}
+}
+@container(max-height:480px) and (min-aspect-ratio:1/1){
+ #friday.storyNote{padding:10px}
+ .canTune #friday:is(.storyNote,.tableScene){padding:45px 9px 10px}
+ #friday.storyNote article,#friday.tableScene article{padding:14px 18px}
+ #friday.storyNote h2,#friday.tableScene h2{font-size:20px;margin:5px auto}
+ #friday.storyNote p,#friday.tableScene p{font-size:15px;line-height:1.3}
+ #friday.storyNote .ends,#friday.tableScene .ends{margin-top:8px}
+ #friday.storyNote .ends button,#friday.tableScene .ends button{padding:5px 9px;font-size:14px;min-height:34px}
+ #friday.tableScene .boothPage{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:14px;width:min(98%,790px)}
+ .boothPage .seatKey,.boothPage .screenLine,.boothPage .seatPlan{grid-column:1}
+ .boothPage .seatKey{grid-row:1/3;gap:8px;font-size:12px}
+ .boothPage .screenLine{grid-row:3;margin:2px auto;padding-top:2px}
+ .boothPage .seatPlan{grid-row:4/8;gap:1px;min-width:0;width:100%;margin-bottom:0}
+ .boothPage>small,.boothPage h2,.boothPage p,.boothPage .ends{grid-column:2}
+ #friday .boothPage .fineprint{font-size:13px}
+ #friday .chair{min-height:41px;font-size:12px;padding:2px 0}
+ #friday .chair i{font-size:17px}
+ #friday .studioPage .markHolder{width:100px}
+ #friday .studioPage{grid-template-columns:26% minmax(0,1fr)}
+ #friday .studioPage .pencils{height:70px;margin:18px auto 4px}
+ .pencils button{height:67px}
+ .pencils button span:before{height:16px}
+ #friday .studioPage #pencilNote{font-size:13px}
+ #friday .sweetPage{display:grid;grid-template-columns:46% 52%;column-gap:2%;align-items:center}
+ #friday .sweetPage .shopTray{grid-area:1/1/8/2;width:100%}
+ .sweetPage>*{grid-column:2}
+ #friday .sweetPage .fineprint,#friday .sweetPage .candyGrid em{font-size:12px}
+ #friday .sweetPage .aids{gap:3px}
+ #friday .sweetPage .aids button{font-size:12px;min-height:31px;padding-inline:4px}
+ .treat b{font-size:11px;padding:2px}
+ #friday .sweetPage .candyGrid em{font-size:10px}
+}

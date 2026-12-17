@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Through Many Eyes · Friday in the Village</title>
+<link rel="icon" href="./favicon.svg">
+<link rel="stylesheet" href="walk.css">
+<link rel="stylesheet" href="friday.css">
+<link rel="stylesheet" href="posy.css">
+<link rel="stylesheet" href="village.css">
+<link rel="stylesheet" href="stories.css">
+
+<link rel="preload" as="image" href="places/cast.png"><link rel="preload" as="image" href="places/after.webp"><link rel="stylesheet" href="places.css"><link rel="stylesheet" href="residents.css"></head>
+<body class="album">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sprig" viewBox="0 0 32 32"><path d="M15 30Q21 21 14 12M17 27Q13 20 4 21Q7 27 17 27M17 24Q19 17 28 16Q27 23 17 24"/><g fill="#d7795f" stroke="#913e2e" stroke-width="1.15"><path d="M13 5C11-2 22 1 18 7C26 4 26 15 18 12C24 19 13 21 13 14C9 21 3 13 9 11C1 12 4 2 10 7Q10 4 13 5Z"/></g><circle fill="#ffe3a1" cx="14" cy="10" r="2.8"/></symbol>
+<symbol id="reverse" viewBox="0 0 24 24"><path d="M7 6H3v-4M3 6c7-9 22-1 17 10a9 9 0 0 1-17-2"/><path d="M12 12v-5m0 5 4 2"/></symbol>
+<symbol id="plan" viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3Zm7-3v17m6 3V5"/></symbol>
+<symbol id="eyes" viewBox="0 0 24 24"><path d="M1 12Q12-4 23 12Q12 28 1 12Z"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="spin" viewBox="0 0 24 24"><path d="M5 6C-3 9 2 17 12 17s15-8 7-11m-10 8 3 3-3 3"/><circle cx="12" cy="7" r="3"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M6 8H2V3m0 5a10 10 0 1 1 1 10"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M9 9a3 3 0 1 1 4 3c-1 .6-1 1-1 2m0 3v-.3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4 20 12 6 20Z"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M7 5v14M17 5v14"/></symbol>
+<symbol id="zoom" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+</defs></svg>
+
+<div class="bookbar">
+ <a class="brand" href="index.html"><svg><use href="#sprig"/></svg>Through Many Eyes</a>
+ <div class="booktools">
+ <button id="kept" hidden>Ticket</button>
+ <label class="vision"><svg><use href="#eyes"/></svg><select id="lens" aria-label="Colour view"><option value="-1">Original</option><option value="0">Protan</option><option value="1">Deutan</option><option value="2">Tritan</option></select></label>
+ <button id="returnPage" hidden>Back to village</button>
+ <a id="walkLink" href="index.html">Village walks</a>
+ </div>
+</div>
+<div id="spread">
+ <div id="framePage">
+  <div id="scenePage"></div>
+  <button id="enlarge" aria-label="Expand illustration" aria-pressed="false"><svg><use href="#zoom"/></svg></button>
+ </div>
+ <div id="margin"></div>
+</div>
+<nav id="tabs" aria-label="Village places"></nav>
+<div id="stagePage" hidden><div id="friday" hidden></div></div>
+<div hidden id="paper"></div><div hidden id="visionOptions"></div>
+<script type="module" src="places.js"></script></body></html>
