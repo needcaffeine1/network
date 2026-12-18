@@ -262,6 +262,7 @@ function begin(i,mode=false){
  places.gate=next=>stopAt(3,'THE TERRACE','The tables are still full. Take the path between them and turn right at the clock tower.','Walk to the cinema',next,[42,50,18,35],null,'Terrace')
  places.readTogether=next=>{film.close();travel('Florist','Bags',()=>{places.parcel=null;next()})}
  if(i===0){
+  if(mode==='opening'){film.delivery();$('receive').click();return}
   if(mode==='bags')return film.seats()
   if(mode)return film.shop()
   const open=()=>{film.delivery();$('receive').click()}
@@ -293,5 +294,5 @@ document.addEventListener('keydown',e=>{
 if(bridge){
  $('leaveRoom').onclick=bridge.exit
  $('returnPage').onclick=()=>{browse(0);bridge.home()}
- Object.assign(bridge,{visit:browse,start:begin,trip,playing:()=>!!step||film.busy,locked:()=>$scene.classList.contains('busyCast')&&!$('spread').hidden})
+ Object.assign(bridge,{opening:film.delivery,visit:browse,start:begin,trip,playing:()=>!!step||film.busy,locked:()=>$scene.classList.contains('busyCast')&&!$('spread').hidden})
 }else showPage(Math.max(0,pages.findIndex(p=>p[0]===location.hash.slice(1))))

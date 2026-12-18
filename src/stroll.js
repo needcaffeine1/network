@@ -1,6 +1,6 @@
 import {loadArt} from './atelier.js'
 import {renderer} from './render.js'
-import {selectWay,pos,pose,active,clamp,length,stops} from './scene.js'
+import {paths as ways,selectWay,pos,pose,active,clamp,length,stops} from './scene.js'
 import {journey} from './vision.js'
 import {makePlan,miniPlan,unit,updateTracks} from './plan.js'
 
@@ -26,13 +26,12 @@ body.classList.add('stroll')
 canvas.hidden=false
 $('blueprint').hidden=$('mail').hidden=$('show').hidden=true
 $('home').onclick=reset
-$('layout').onclick=()=>location.href='?stories#map'
+
 $('view').setAttribute('aria-pressed','true')
 $('view').onclick=()=>{stop();yaw=tilt=0}
 $('layout').setAttribute('aria-pressed','false')
 $('planbox').innerHTML=makePlan()
 $('mini').innerHTML=miniPlan()+'<span>Stories & map</span>'
-$('mini').onclick=$('layout').onclick
 updateTracks([0,door])
 $('hint').remove()
 $('loading').hidden=false
@@ -144,6 +143,7 @@ canvas.onpointermove=e=>{
 canvas.onlostpointercapture=()=>drag=null
 canvas.onwheel=e=>{if(!e.ctrlKey){e.preventDefault();advance(clamp(e.deltaY*.004,-.55,.55))}}
 window.addEventListener('keydown',e=>{
+ if(opening||mapping){if(e.key==='Escape'&&!$('sheet').open&&!pick.open)backToWalk();return}
  if(body.classList.contains('album')||$('routes').open||e.ctrlKey||e.metaKey||e.altKey||$('sheet').open||(!paused&&!$('friday').hidden))return
  const k=e.key.toLowerCase()
  if(k==='escape'){if(!$('visionOptions').hidden)vision.cancel();else if(inside())exit();else if(body.classList.contains('expanded'))$('full').click();return}
@@ -163,7 +163,7 @@ window.addEventListener('blur',stop)
 new ResizeObserver(()=>dirty=true).observe(canvas)
 function tick(now){
  const dt=Math.min(.25,(now-last)/1000);last=now
- if(body.classList.contains('album')){requestAnimationFrame(tick);return}
+ if(mapping||body.classList.contains('album')){requestAnimationFrame(tick);return}
  if(held.size){
   const d=Number(held.has('w'))-Number(held.has('s'))
   yaw+=(Number(held.has('arrowright'))-Number(held.has('arrowleft')))*dt*1.3
@@ -272,7 +272,7 @@ body.append(pick)
 function choice(container,label,select){
  const b=document.createElement('button');b.textContent=label
  b.onclick=()=>{
-  pick.close();bridge.visit(0);home();select()
+  pick.close();backToWalk();bridge.visit(0);home();select()
  }
  pick.querySelector(container).append(b)
 }
@@ -283,17 +283,139 @@ destinations.forEach((name,i)=>choice('.walks',name,()=>{
  walk('Square',name,()=>openRoom(i))
 }))
 function menu(){stop();pick.showModal()}
-$('mini').onclick=$('layout').onclick=menu
-$('mini').setAttribute('aria-label','Stories and walks')
-$('mini').querySelector('span').textContent='Stories & walks'
+$('mini').onclick=$('layout').onclick=showMap
+$('mini').setAttribute('aria-label','Village map')
+$('mini').querySelector('span').textContent='Village map'
 const link=document.querySelector('.placesLink')
 link.textContent='Stories A–E';link.href='#'
 link.onclick=e=>{e.preventDefault();menu()}
 $('instructions').querySelector('a').replaceWith('Choose Stories A–E to start a story or walk to another part of the village. Starting a new route ends the current story.')
 $('exitRoom').onclick=exit
+
+let opening=false,mapping=false,selected=0,previous=1,previewFrame=0,reverse=false
+function intro(){
+ backToWalk()
+ bridge.visit(0);home()
+ opening=true
+ document.querySelector('.viewport').append($('friday'))
+ bridge.opening()
+ $('threshold').hidden=true
+ $('view').style.display='flex'
+ function readLetter(){
+  closeIntro()
+  openRoom(0)
+  bridge.start(0,'opening')
+ }
+ $('receive').onclick=$('letterPath').onclick=readLetter
+ ;['cameraPath','boxPath','cafePath','booksPath'].forEach((id,i)=>{
+  $(id).onclick=()=>startFromMap(i+1)
+ })
+}
+function closeIntro(){
+ if(!opening)return
+ opening=false
+ $('stagePage').append($('friday'))
+ $('view').style.display=''
+ $('threshold').hidden=false
+ bridge.visit(0)
+ body.classList.remove('album')
+ stop()
+}
+function startFromMap(i){
+ backToWalk();bridge.visit(0);home();openRoom(0);bridge.start(i)
+}
+function backToWalk(){
+ closeIntro()
+ if(!mapping)return
+ mapping=false;pausePreview()
+ selectWay(previous)
+ body.classList.remove('planning')
+ $('blueprint').hidden=true;canvas.hidden=false
+ $('threshold').hidden=false;$('sight').hidden=false
+ $('layout').setAttribute('aria-pressed','false')
+ $('view').setAttribute('aria-pressed','true')
+ layout()
+}
+function showMap(){
+ if(mapping)return
+ closeIntro();stop();vision.cancel()
+ previous=active.evening?5:ways.indexOf(active)
+ mapping=true;body.classList.remove('expanded');body.classList.add('planning')
+ $('full').setAttribute('aria-label','Expand')
+ $('blueprint').hidden=false;canvas.hidden=true
+ $('threshold').hidden=$('sight').hidden=true
+ $('layout').setAttribute('aria-pressed','true')
+ $('view').setAttribute('aria-pressed','false')
+ chooseMap(previous===5?0:previous)
+}
+function marker(){
+ const fraction=Number($('progress').value)/1000
+ const distance=length*(reverse?1-fraction:fraction)
+ const [x,,z,h]=pose(distance)
+ document.querySelector('#townLayer [data-eye]').setAttribute('transform','translate('+x*unit+' '+z*unit+') rotate('+(h*180/Math.PI+(reverse?180:0))+')')
+ $('metres').textContent=(fraction*length).toFixed(1)+' / '+length.toFixed(1)+' m'
+}
+function pausePreview(){
+ cancelAnimationFrame(previewFrame);previewFrame=0
+ $('preview').querySelector('span').textContent='Preview walk'
+ $('preview').querySelector('use').setAttribute('href','#play')
+}
+function chooseMap(i){
+ pausePreview();selected=i;selectWay(i);updateTracks()
+ ;[...$('ways').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+ $('progress').value=0
+ $('heading').textContent=reverse?'Florist → Square':'Square → Florist'
+ $('here').querySelector('span').textContent='Start story '+active.id
+ marker()
+}
+const icons=[
+ '<ellipse cx="28" cy="42" rx="24" ry="8" fill="#efd7b3"/><ellipse cx="28" cy="38" rx="24" ry="8" fill="#a8d3d0"/><path fill="#fbf0d7" d="M22 23H33L37 38H18Z"/><path fill="#deb05d" d="M10 14Q22 19 27 12Q28 1 36 4Q40 4 41 9L48 11H38Q32 8 34 16C38 29 17 30 10 14Z"/><path d="M17 18Q22 23 28 17M35 8h1M23 26V29M31 26V29M48 12Q54 21 48 35M12 37h3M40 40h4"/>',
+ '<path d="M4 47H52M14 45V25M42 45V23M29 40V14M28 35Q21 26 20 34L28 39M43 41Q52 28 52 38Z" fill="#9db590"/><g fill="#e8b850"><path d="M25 8C18 -1 37 -1 33 8C43 5 42 19 34 15C37 24 23 24 25 15C14 18 16 5 25 8Z"/><circle cx="29" cy="12" r="3" fill="#fffbde"/></g><g fill="#db876a"><circle cx="13" cy="24" r="7"/><circle cx="44" cy="22" r="6"/></g><path d="M10 23L14 27 16 22M42 19L44 23 46 20M6 39Q0 30 7 33L15 42Q26 35 29 45L37 40Q38 45 50 41L47 50H8Z" fill="#acc499"/>',
+ '<path d="M8 34V7H48V34M4 34H52" fill="#f4e5c6"/><path fill="#d69244" d="M25 16L28 10 31 16 38 17 33 22 34 29 28 25 22 29 23 22 18 17Z"/><path fill="#cc8166" d="M3 47V39Q10 35 17 39V47ZM21 47V39Q28 35 35 39V47ZM39 47V39Q46 35 53 39V47Z"/><path d="M5 47V52M15 47V52M23 47V52M33 47V52M41 47V52M51 47V52"/>',
+ '<ellipse cx="27" cy="45" rx="24" ry="5" fill="#9eb29b"/><path d="M41 24C58 17 55 39 40 36" fill="none" stroke-width="3"/><path d="M7 21H44Q45 49 23 45Q6 43 7 21" fill="#f5e4c3"/><ellipse cx="25.5" cy="21" rx="18.5" ry="5" fill="#8c553b"/><path d="M15 14Q10 11 15 7M25 12Q31 7 25 2M36 14Q31 11 36 7"/><path d="M26 31Q33 23 35 30Q36 33 26 39Q13 32 18 29Q21 26 26 31Z" fill="#c86249"/>',
+ '<path d="M4 34L41 28 52 39 17 47 4 42Z" fill="#759b8a"/><path d="M17 40L52 33 52 39 17 46Z" fill="#fff1d9"/><path d="M4 34L38 27 52 33 17 40Z" fill="#759b8a"/><path d="M8 21L41 16 49 30 15 36 8 29Z" fill="#bc604a"/><path d="M15 30L49 24 49 30 15 36Z" fill="#fff1d9"/><path d="M8 21L41 16 49 24 15 30Z" fill="#bc604a"/><path d="M9 15L34 6 48 15 47 22 20 30 9 22Z" fill="#dbc27a"/><path d="M9 15L35 6 48 15 20 23Z" fill="#d9a749"/><path d="M21 23L48 15 47 21 20 29Z" fill="#fff1d9"/>'
+]
+$('ways').innerHTML=ways.map((p,i)=>`<button class="way" aria-pressed="false"><svg viewBox="0 0 56 56" aria-hidden="true">${icons[i]}</svg><b><i>${p.id}</i>${p.title}</b><strong>${p.length.toFixed(1)} m</strong><span>${p.hint}</span></button>`).join('')
+$('zoomMap').onclick=()=>{
+ const pan=$('pan'),on=pan.classList.toggle('enlarged')
+ $('zoomMap').setAttribute('aria-pressed',String(on))
+ $('zoomMap').setAttribute('aria-label',on?'Zoom out':'Zoom in')
+ $('zoomMap').textContent=on?'−':'＋'
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  pan.scrollTo({left:(pan.scrollWidth-pan.clientWidth)/2,top:(pan.scrollHeight-pan.clientHeight)/2,behavior:"instant"})
+ }))
+}
+
+$('swap').onclick=()=>{reverse=!reverse;chooseMap(selected)}
+document.querySelector('.maptitle p').textContent='Choose a story. Swap ends to preview the return walk.'
+$('progress').oninput=()=>{pausePreview();marker()}
+$('preview').onclick=()=>{
+ if(previewFrame)return pausePreview()
+ const range=$('progress')
+ if(+range.value>=1000)range.value=0
+ const start=performance.now()-Number(range.value)*8
+ $('preview').querySelector('span').textContent='Pause'
+ $('preview').querySelector('use').setAttribute('href','#pause')
+ function frame(t){
+  range.value=Math.min(1000,(t-start)/8);marker()
+  if(+range.value>=1000)return pausePreview()
+  previewFrame=requestAnimationFrame(frame)
+ }
+ previewFrame=requestAnimationFrame(frame)
+}
+$('planbox').onclick=e=>{
+ const choice=e.target.closest('[data-choice]')
+ if(choice)chooseMap(+choice.dataset.choice)
+}
+;[...$('ways').children].forEach((b,i)=>b.onclick=()=>chooseMap(i))
+$('here').onclick=()=>startFromMap(selected)
+$('view').onclick=backToWalk
+$('home').onclick=intro
+
 await import('./places.js')
 
 layout()
+intro()
 loadArt().then(()=>{
  draw=renderer(canvas,true);$('loading').hidden=true;requestAnimationFrame(tick)
 }).catch(err=>{$('loading').textContent='Could not load the artwork. Reload to try again.';console.error(err)})
