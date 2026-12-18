@@ -17,7 +17,8 @@ let room='street',s=0,yaw=0,tilt=0,outside=null,goal=null,drag=null,draw
 let last=0,painted=0,dirty=true,clock=0,still=matchMedia('(prefers-reduced-motion: reduce)').matches
 const held=new Set(),route=()=>paths[room],min=()=>route()[0][0],max=()=>route().at(-1)[0]
 const inside=()=>room!=='street'
-const near=()=>leg?Math.abs(s-leg.end)<1.45?leg.to:null:inside()?null:Math.abs(s-gate)<1.65?'garden':s>door-1.55?'florist':null
+const atDoor=()=>leg?Math.abs(s-leg.end)<.42:station()
+const near=()=>leg?atDoor()?leg.to:null:inside()?null:Math.abs(s-gate)<1.65?'garden':s>door-1.55?'florist':null
 const station=()=>inside()&&s>max()-1.2
 const circle=a=>Math.atan2(Math.sin(a),Math.cos(a))
 function stop(){goal=null;held.clear();drag=null;dirty=true}
@@ -46,7 +47,7 @@ function reset(){
 }
 function layout(){
  body.dataset.room=room
- $('exitRoom').hidden=!inside()&&!paused
+ $('exitRoom').hidden=paused?!atDoor():!inside()
  $('exitRoom').textContent=paused?'Resume':'← Back outside'
  $('seek').min=min();$('seek').max=max()
  $('stage').replaceChildren()
@@ -67,11 +68,14 @@ function ui(){
  $('place').textContent=title
  $('distance').textContent=(s-min()).toFixed(1)+' m'
  $('seek').setAttribute('aria-valuetext',title+' '+$('distance').textContent)
- const label=paused?'':leg?.to==='East lane'&&place?'Continue to the cinema':leg?(place?'Enter · '+leg.to:''):place?'Enter the '+place:station()?(room==='garden'?'Check the chargers':'Pick up a bouquet'):''
+ $('exitRoom').hidden=paused?!atDoor():!inside()
+ const fork=!paused&&leg?.to==='Signpost'&&place
+ $('gardenTurn').hidden=!fork
+ const label=fork?'Follow the left arrow':paused?'':leg?.to==='East lane'&&place?'Continue to the cinema':leg?(place?({'Square':'Meet Luna','Gate':'Show your tickets','Clock tower':'Visit Étoile','Bags':'Enter the cinema','Rose arch':'Return to the signpost','Crossing':'Continue to the café'}[leg.to]||'Enter · '+leg.to):''):place?'Enter the '+place:station()?(room==='garden'?'Check the chargers':'Pick up a bouquet'):''
  $('doorAction').hidden=!label
  $('doorAction').textContent=label
  $('walkTip').hidden=!!label
- $('walkTip').textContent=paused?'Return to the scene':leg?'Walk to '+leg.to:inside()?(room==='garden'?'Walk to the watering cans':'Walk up to the counter'):s<.1?'↑ Walk · Drag to look around':s<gate?'Past the postbox to the garden':'Follow the red awning'
+ $('walkTip').textContent=paused?(atDoor()?'Return to the scene':'Walk back to the entrance'):leg?'Walk to '+leg.to:inside()?(room==='garden'?'Walk to the watering cans':'Walk up to the counter'):s<.1?'↑ Walk · Drag to look around':s<gate?'Past the postbox to the garden':'Follow the red awning'
  const next=leg&&Math.abs(s-leg.end)>.03?[leg.end,leg.to]:route().find(([at])=>at>s+.03)
  $('auto').querySelector('span').textContent=goal!==null?'Pause':next?'To '+next[1].toLowerCase():'Walk back'
  $('auto').querySelector('use').setAttribute('href',goal===null?'#play':'#pause')
@@ -101,14 +105,14 @@ function transition(){
  canvas.focus({preventScroll:true})
 }
 function exit(){
- if(paused)return resume()
+ if(paused)return atDoor()&&resume()
  if(!outside)return
  stop();({s,yaw,tilt}=outside);outside=null;room='street';transition()
 }
 $('exitRoom').onclick=exit
 $('doorAction').onclick=()=>{
  stop();vision.cancel()
- if(paused)return resume()
+ if(paused)return atDoor()&&resume()
  if(leg&&near())return arrive()
  if(station())return openRoom(room==='garden'?2:1)
  const destination=near()
@@ -147,7 +151,7 @@ window.addEventListener('keydown',e=>{
  if(body.classList.contains('album')||$('routes').open||e.ctrlKey||e.metaKey||e.altKey||$('sheet').open||(!paused&&!$('friday').hidden))return
  const k=e.key.toLowerCase()
  if(k==='escape'){if(!$('visionOptions').hidden)vision.cancel();else if(inside())exit();else if(body.classList.contains('expanded'))$('full').click();return}
- if(k==='e'&&paused&&!e.repeat)return resume()
+ if(k==='e'&&paused&&!e.repeat)return atDoor()&&resume()
  if(k==='e'&&!e.repeat&&!$('doorAction').hidden){$('doorAction').click();return}
  if(e.target.matches('input,select')&&k.startsWith('arrow'))return
  if(!['w','s','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return
@@ -180,7 +184,7 @@ function tick(now){
  if(dirty||(!still&&!people&&now-painted>120)){
   const p=pose(s,yaw,tilt)
   p.lane=active.evening?'Cinema':active.id
-  if(leg?.to==='Gate'){
+  if(leg?.to==='Gate'||leg?.to==='Square'){
    const [x,z]=pos(Math.min(length,s+2.9)),[a,b]=pos(Math.min(length,s+3))
    const d=Math.hypot(a-x,b-z)||1
    p.companion=[x+(b-z)*1.09/d,z-(a-x)*1.09/d,goal!==null||held.has('w')||held.has('s')]
@@ -204,7 +208,7 @@ document.querySelector('.booktools').prepend($('kept'))
 let leg=null,paused=false
 const original=paths.street
 const destinations=['Square','Florist','Garden','Café','Bookshop','Cinema','Étoile’s house']
-const bridge=window.walkBridge={walk,exit:leave,home,go:i=>walk(destinations[current],destinations[i],()=>openRoom(i))}
+const bridge=window.walkBridge={atDoor,toIntro:intro,toMap:()=>{bridge.visit(0);home();showMap()},walk,exit:leave,home,go:i=>walk(destinations[current],destinations[i],()=>openRoom(i))}
 let current=0
 function showRoom(on){
  stop();vision.cancel()
@@ -227,7 +231,7 @@ function openRoom(i){
  current=i;showRoom(true);bridge.visit(i)
 }
 function leave(){
- if(bridge.locked())return
+ if(bridge.locked()||!atDoor())return
  body.classList.remove('fullArt')
  paused=bridge.playing();showRoom(false)
  body.classList.toggle('suspended',body.classList.contains('inStory'))
@@ -235,34 +239,51 @@ function leave(){
  layout()
 }
 function resume(){
+ if(!atDoor())return
+ stop()
  paused=false;body.classList.toggle('inStory',body.classList.contains('suspended'))
  body.classList.remove('suspended');showRoom(true)
 }
+const gardenTurn=document.createElement('button')
+gardenTurn.id='gardenTurn';gardenTurn.textContent='Try the garden path';gardenTurn.hidden=true
+$('threshold').append(gardenTurn)
+$('threshold').style.cssText='max-width:94%;flex-wrap:wrap'
 function walk(from,to,done,story=-1){
  paused=false
  showRoom(false)
+ body.classList.remove('guest','inStory','suspended','canTune')
  room='street';outside=null
+ if(from==='Square'&&to==='Florist'&&story===0){
+  const left=()=>walk('Signpost','Florist',done,story)
+  gardenTurn.onclick=()=>walk('Signpost','Rose arch',()=>walk('Rose arch','Signpost',left,story),story)
+  return walk('Square','Signpost',left,story)
+ }
+ if(from==='Cinema'&&to==='Café'){
+  return walk('Cinema','Crossing',()=>walk('East lane','Café',done,story),story)
+ }
  const cinema=['Cinema','Gate','Bags','Box office'].includes(to)
  if(cinema&&['Shopfront','Café'].includes(from)){
   return walk('Café','East lane',()=>walk('Crossing',to,done,story),story)
  }
- const evening=cinema&&['Florist','Crossing'].includes(from)
- const index=evening?5:cinema||to==='Square'?2:['Café','East lane'].includes(to)?3:['Bookshop','Clock tower','Étoile’s house'].includes(to)?4:to==='Florist'&&story===0?0:1
+ const evening=to==='Crossing'||cinema&&['Florist','Crossing'].includes(from)
+ const index=to==='Signpost'&&from==='Square'?0:evening?5:cinema||to==='Square'?2:['Café','East lane'].includes(to)?3:['Bookshop','Clock tower','Étoile’s house'].includes(to)?4:to==='Florist'&&story===0?0:1
  selectWay(index)
- const end=to==='East lane'?active.join:evening?length:to==='Square'?0:to==='Florist'?doorAt():to==='Garden'?gate:['Clock tower','Étoile’s house'].includes(to)?active.route[550][2]:stops[1]
- const start=from==='Café'?stops[1]:from==='Box office'?stops[1]:from==='Garden'&&index===1?gate:from==='Bookshop'&&index===4?stops[1]:from==='Crossing'?eveningStart():0
+ const end=to==='Gate'?stops[1]+2.3:to==='Crossing'?eveningStart():to==='Signpost'?active.fork:to==='Rose arch'?gate:to==='East lane'?active.join:evening?length:to==='Square'?0:to==='Florist'?doorAt():to==='Garden'?gate:['Clock tower','Étoile’s house'].includes(to)?active.route[550][2]:stops[1]
+ const start=from==='Cinema'&&to==='Box office'?stops[1]+2.3:from==='Cinema'?length:from==='East lane'?active.join:from==='Florist'&&to==='Garden'?doorAt():from==='Signpost'?active.fork:from==='Rose arch'?gate:from==='Café'?stops[1]:from==='Box office'?stops[1]:from==='Garden'&&index===1?gate:from==='Bookshop'&&index===4?stops[1]:from==='Crossing'?eveningStart():0
  const label=(story<0?'':('ABCDE'[story]+' · '))+to
  leg={end,done,to,label}
  paths.street=[[start,from],[end,to]].sort((a,b)=>a[0]-b[0])
  s=start;yaw=start>end?Math.PI:0;tilt=0
  layout();canvas.focus()
- if(still)aim(end)
+
 }
 function eveningStart(){return active.route[150][2]}
 function doorAt(){return stops[2]-.68}
 function arrive(){
  const next=leg.done
- if(leg.to!=='East lane')showRoom(true);next()
+ if(!atDoor())return
+ if(!['East lane','Crossing','Signpost','Rose arch'].includes(leg.to))showRoom(true)
+ next()
 }
 const titles=['The invitation','One last photo','Two seats together','Something sweet','A little bookmark']
 const pick=document.createElement('dialog')
@@ -278,7 +299,7 @@ function choice(container,label,select){
 }
 titles.forEach((title,i)=>choice('.walkStories','ABCDE'[i]+'　'+title,()=>{openRoom(0);bridge.start(i)}))
 destinations.forEach((name,i)=>choice('.walks',name,()=>{
- if(!i)return openRoom(0)
+ if(!i)return home()
  if(i<3)return aim(i===1?door:gate)
  walk('Square',name,()=>openRoom(i))
 }))

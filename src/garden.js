@@ -40,7 +40,7 @@ export function gardenStory({intro,film,note,travel,end,places}){
   if(review)$('labels').onclick=()=>{labels=!labels;paint()}
   for(let i=0;i<2;i++)$('dock'+i).onclick=()=>{dock=i;paint()}
   $('waitCharge').onclick=()=>{
-   if(print)return preview()
+   if(print)return places?.walkTo?travel('Garden','Florist',preview):preview()
    if(review&&dock!==live){$('feedback').textContent='No power here. Try the other charger.';return}
    charged=dock===live
    if(places){
@@ -69,7 +69,7 @@ export function gardenStory({intro,film,note,travel,end,places}){
   frames.forEach((f,i)=>$('subject'+i).onclick=()=>select(i))
   select(shot)
   $('shutter').onclick=()=>{
-   if(!charged)return note('flowers','AT THE FLOWER SHOP','“Oh… I thought it was charging.”',camera+'<p class="battery">0%　·　Battery empty</p><p>The screen goes dark before the shutter clicks.</p>',[['A Little Change',()=>station(true)]])
+   if(!charged)return note('flowers','AT THE FLOWER SHOP','“Oh… I thought it was charging.”',camera+'<p class="battery">0%　·　Battery empty</p><p>The screen goes dark before the shutter clicks.</p>',[['A Little Change',()=>places?.walkTo?travel('Florist','Garden',()=>station(true)):station(true)]])
    const [,caption,position,size]=subjects[shot]
    print=`<figure class="snapshot"><div class="print toned ${places?['fountain','shopkeeper','postman'][shot]:''}" style="background-position:${position};background-size:${size}"></div><figcaption>${caption}</figcaption></figure>`
    preview()
@@ -77,6 +77,6 @@ export function gardenStory({intro,film,note,travel,end,places}){
  }
  function preview(){
   if(places)places.parcel={art:print,label:subjects[shot][0]+' · one print'}
-  note('flowers','AT THE FLOWER SHOP','A print for Luna',print,[['Retake',compose],['A Little Change',()=>station(true)],['Take it to Luna',()=>travel('Florist','Cinema',()=>end(1,'“I’ll keep this one.”',print+'<p>Luna slips your photo into her bag just as the lights go down.</p>'))]],true)
+  note('flowers','AT THE FLOWER SHOP','A print for Luna',print,[['Retake',compose],['A Little Change',()=>places?.walkTo?travel('Florist','Garden',()=>station(true)):station(true)],['Take it to Luna',()=>travel('Florist','Cinema',()=>end(1,'“I’ll keep this one.”',print+'<p>Luna slips your photo into her bag just as the lights go down.</p>'))]],true)
  }
 }

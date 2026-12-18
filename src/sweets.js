@@ -70,7 +70,7 @@ export function sweetShop({intro,film,note,travel,end,places}){
   $('empty').onclick=()=>{picked=[];drink=-1;paint()}
   $('pack').onclick=()=>{
    if(review){
-    if(right())return finish()
+    if(right())return places?.walkTo?travel('Café','Cinema',finish):finish()
     $('orderLine').textContent=(picked.some(i=>tray[i]!==0)?'Check the strawberry jellies. ':'')+(drinks[drink]!==1?'Check the apple juice.':'')
     return
    }
@@ -85,7 +85,7 @@ export function sweetShop({intro,film,note,travel,end,places}){
    const flavours=picked.map(i=>tray[i]),other=flavours.find(k=>k!==0)
    const quote=other!==undefined?'“Oh, is this '+flavour[other].toLowerCase()+'?”':drinks[drink]!==1?'“Is this '+flavour[drinks[drink]].toLowerCase()+' juice?”':'“Strawberry! My favourite.”'
    note('filmNight','DURING THE FILM',quote,`<div class="receipt">${order()}</div><p>${flavours.map(n=>flavour[n]).join(' and ').toLowerCase().replace(/^./,s=>s.toUpperCase())} jellies. ${flavour[drinks[drink]]} juice.</p>`,
-    [[right()?'Keep watching':'Share what we have',finish],['A Little Change',()=>shop(true)]])
+    [[right()?'Keep watching':'Share what we have',finish],['A Little Change',()=>places?.walkTo?travel('Cinema','Café',()=>shop(true)):shop(true)]])
   }
  }
  function finish(){end(3,'“Here, you have one.”','<div class="receipt">'+order()+'</div><p>Luna passes you a jelly as the little boat sails across the screen.</p>')}

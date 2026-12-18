@@ -78,7 +78,11 @@ function cinema({intro,film,note,travel,end,places}){
   $('reserve').onclick=()=>{
    issued=allocate(chosen)
    if(review){
-    if(neighbours(issued))return finish()
+    if(neighbours(issued)){
+     if(!places?.walkTo)return finish()
+     places.issued=issued.slice()
+     return travel('Box office','Gate',finish)
+    }
     $('requested').textContent=issued.map(seat).join(' and ')+' are apart. Pick two neighbouring free seats.'
     return
    }
@@ -98,7 +102,11 @@ function cinema({intro,film,note,travel,end,places}){
  function discover(){
   const together=neighbours(issued),changed=issued.some((n,i)=>n!==chosen[i])
   const detail=changed?'You asked for '+chosen.map(seat).join(' and ')+'. The clerk replaced '+(chosen.filter(i=>sold.has(i)).length===2?'both reserved seats.':'one reserved seat.'):'These are the two seats you picked.'
-  const ask=()=>{chosen=issued.slice();office(true)}
+  const ask=()=>{
+   chosen=issued.slice()
+   if(!places?.walkTo)return office(true)
+   travel('Cinema','Box office',()=>office(true))
+  }
   note('filmNight','IN THE AISLE',together?'“Here we are, side by side.”':'“Wait… aren’t we sitting together?”',tickets(issued)+'<p>'+detail+'</p>',
     together?[['Take our seats',finish],['A Little Change',ask]]:[['A Little Change',ask]])
  }

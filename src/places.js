@@ -41,13 +41,14 @@ places.audience=screen=>{
 }
 const film=screening({trip,places,stop(){expand(false);overlay(true)},still:reduce,keep,
  walk:()=>fork(false),depart:()=>travel('Florist','Bags',film.seats),visit:()=>fork(true),
- restart:()=>begin(0),map:()=>browse(0),garden:()=>begin(1),begin})
+ restart:()=>begin(0),map:()=>bridge?bridge.toMap():browse(0),garden:()=>begin(1),begin})
 lens.onchange=()=>trip.setView(+lens.value<0?1:+lens.value,+lens.value<0?0:100)
 trip.setView(1,0)
 function overlay(show){
  if(show){$('framePage').querySelector('.conversation')?.remove();window.scrollTo(0,0)}
+ if(bridge)$('leaveRoom').hidden=!bridge.atDoor()
  $('stagePage').hidden=!show
- $('spread').hidden=show
+ $('spread').hidden=!!bridge||show
  tabs.hidden=!!bridge||show||step!==null
  $('returnPage').hidden=!show&&!step
  $('walkLink').hidden=!!bridge||show||!!step
@@ -58,9 +59,56 @@ function expand(on){
 }
 $('enlarge').onclick=()=>expand(!body.classList.contains('fullArt'))
 $('returnPage').onclick=()=>browse(page)
+// During a walk only the activity layer is mounted. The album keeps its own navigation.
+function promptScene(place,tag,line,button,done,art='',who=''){
+ film.show('storyNote','<div class="storyPaint '+place+' toned"></div><article class="letterCard"><small></small><div class="keepsake toned">'+art+'</div><p></p><div class="ends"><button class="solid" id="continueWalk"></button></div></article>')
+ const root=$('friday'),card=root.querySelector('article')
+ card.querySelector('small').textContent=tag
+ card.querySelector('p').textContent=line
+ const b=$('continueWalk')
+ b.textContent=button
+ b.onclick=done
+ if(who&&innerWidth>850){
+  const figure=actor(root,who,87,87,42,-1)
+  if(who==='luna')figure.walk(83,86,730)
+ }
+}
+function insideWalk(to,arrive){
+ body.dataset.place=({'Clock tower':'house',Bookshop:'books',Desk:'books',Garden:'garden',Florist:'florist','Café':'cafe',Shopfront:'cafe',Square:'square'}[to]||'theatre')
+ switch(to){
+ case 'Square':
+  return promptScene('plaza','GOOSE FOUNTAIN','“There you are! Did you get our tickets?”','Hand Luna a ticket',arrive,'<span class="littleStub">ADMIT TWO</span>','luna')
+ case 'Gate':
+  return promptScene('screenDay','AT THE GATE','“Good evening. May I see your tickets?”','Show both tickets',arrive,'<span class="littleStub">ADMIT TWO</span>','usher')
+ case 'Shopfront':
+  places.parcel={art:'<i class="prop sack"></i>',label:'Two jellies and a juice'}
+  return promptScene('terrace','AT THE COUNTER','“Here you go. I put both jellies in the same bag.”','Take the bag outside',arrive,places.parcel.art)
+ case 'Clock tower':
+  return promptScene('tower','AT ÉTOILE’S DOOR','Étoile opens the door. A ribbon is peeking out of your book.','Show her the bookmark',arrive,places.parcel?.art||'')
+ case 'Cinema':
+  if(story===1||story===3)return promptScene('filmNight','THE AISLE','“Over here! I saved you a seat.”',story===1?'Give Luna the photo':'Share the bag with Luna',arrive,places.parcel?.art||'','luna')
+ }
+ arrive()
+}
+function visitWalk(i){
+ if(!i)return
+ if(i===6)return promptScene('tower','AT ÉTOILE’S DOOR','“Did you find something at the bookshop? I’d love to see what you drew.”','Walk to the bookshop',()=>{film.close();bridge.go(4)})
+ if(i===5)return promptScene('screenDay','OPEN-AIR CINEMA','The ticket window is open. The film starts at seven.','Get two tickets',()=>direct(2))
+ direct([0,0,1,3,4][i])
+}
+function beginWalk(i,where,object,request,destination,arrive){
+ if(i===1)places.parcel={art:object,label:'Luna’s camera'}
+ promptScene('plaza','ABCDE'[i]+' · '+where,request.split('<br>')[0],'Start walking',()=>travel('Square',destination,arrive),object)
+}
+
 function browse(i){
  const old=trip.view
  story=-1;step=null;places.parcel=null;places.issued=null;film.reset();keep(false);trip.setView(...old)
+ if(bridge){
+  page=i;body.dataset.place=pages[i][0]
+  $('spread').hidden=true
+  return visitWalk(i)
+ }
  showPage(i)
 }
 function showPage(i){
@@ -209,6 +257,7 @@ function stopAt(i,tag,text,action,next,area,extra,id=tag){
 }
 function fork(guest){
  places.parcel=null
+ if(bridge)return travel('Square','Florist',guest?film.nextMemory:film.shop)
  const head=()=>travel('Square','Florist',guest?film.nextMemory:film.shop)
  stopAt(0,'THE FORK',trip.clue,'Follow the left arrow',head,[26,65,13,19],['Try the garden path',()=>stopAt(2,'THE ROSE ARCH','You can see the florist’s red awning beyond the roses.','Return to the fork',()=>fork(guest),[33,25,26,29])],'Fork')
 }
@@ -219,6 +268,7 @@ function travel(from,to,arrive,landed=false){
    bridge.walk(from,target,()=>travel(from,target,target!==to?()=>travel('Gate','Cinema',arrive):arrive,true),story,trip.view)
    return
  }
+ if(bridge)return insideWalk(to,arrive)
  const routes={
  'Gate':[5,'AT THE GATE','“Good evening. May I see your tickets?” The usher holds out his hand.','Show both tickets',[13,48,18,36]],
  'Garden':[2,'THE TABLE','“Try the table on the right,” says the gardener. “One battery is charging.”','Check the chargers',[56,43,36,28]],
@@ -245,6 +295,7 @@ function intro(i,where,object,request,destination,arrive){
   if(shortcut==='desk')return places.desk()
   return arrive()
  }
+ if(bridge)return beginWalk(i,where,object,request,destination,arrive)
  stopAt(0,i===4?'THE EAST PATH':'LUNA’S BENCH',request.split('<br>')[0],i===1?'Take the camera to the garden':'Go to the '+destination.toLowerCase(),()=>travel('Square',destination,arrive),i===4?[80,44,14,26]:[59,55,23,28],null,'Start')
 }
 let shortcut=false
@@ -261,8 +312,12 @@ function begin(i,mode=false){
  }
  places.gate=next=>stopAt(3,'THE TERRACE','The tables are still full. Take the path between them and turn right at the clock tower.','Walk to the cinema',next,[42,50,18,35],null,'Terrace')
  places.readTogether=next=>{film.close();travel('Florist','Bags',()=>{places.parcel=null;next()})}
+ if(bridge){
+  places.meet=next=>promptScene('plaza','LUNA’S BENCH','“Let’s go before the lights go down.”','Walk together',next,'','luna')
+  places.gate=next=>next()
+ }
  if(i===0){
-  if(mode==='opening'){film.delivery();$('receive').click();return}
+  if(mode==='opening'||(bridge&&!mode)){film.delivery();$('receive').click();return}
   if(mode==='bags')return film.seats()
   if(mode)return film.shop()
   const open=()=>{film.delivery();$('receive').click()}
@@ -270,7 +325,7 @@ function begin(i,mode=false){
   $scene.classList.add('busyCast')
   letterDelivery($scene,open)
  }else{
-  episodes({places,film,trip,travel,intro,home:()=>browse(0),map:()=>browse(0),begin})[i]()
+  episodes({places,film,trip,travel,intro,home:()=>bridge?bridge.toIntro():browse(0),map:()=>bridge?bridge.toMap():browse(0),begin})[i]()
  }
 }
 pages.forEach(([id,name],i)=>{
@@ -292,6 +347,8 @@ document.addEventListener('keydown',e=>{
  }
 })
 if(bridge){
+ places.walkTo=travel
+ $('spread').hidden=true
  $('leaveRoom').onclick=bridge.exit
  $('returnPage').onclick=()=>{browse(0);bridge.home()}
  Object.assign(bridge,{opening:film.delivery,visit:browse,start:begin,trip,playing:()=>!!step||film.busy,locked:()=>$scene.classList.contains('busyCast')&&!$('spread').hidden})
