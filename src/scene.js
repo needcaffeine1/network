@@ -36,6 +36,24 @@ function sample(way){
  return {...way,route,length:len,fork:at(1),join:at(P.length-end.length),stops:[0,at(way.mid),at(P.length-3),len],names:['Square',way.stop,'Doorstep','Shop']}
 }
 export const paths=ways.map(sample)
+// The café is on the west side of the block. Leave by the terrace and
+// cross the south side of the square, between the sign and the postbox.
+export function useCafeWalk(){
+ const way=ways[3]
+ const points=[...start,...way.path.slice(0,6),[-16.02,4.26],[-16.04,6.65],
+  [-14.23,9.25],[-11.6,9.95],[-7.4,9.64],[-4.32,8.12],
+  [-1.92,7.72],[.9,7.63],[3.1,6.42],[4.68,5.96],[4.98,5.24]]
+ const lane=sample({...way,points})
+ const at=i=>lane.route[i*50][2]
+ lane.join=lane.length+10
+ lane.stops=[0,at(7),at(14),lane.length]
+ lane.names=['Square','Café','Fountain','Cinema']
+ lane.look=[[0,-.31],[1,-.31],[5.1,-1.57],[13,-1.57],[at(6),-.25],
+  [at(7),-1.57],[at(8),-3.14],[at(9),-3.64],[at(10),-4.39],
+  [at(11),-4.71],[at(12),-5.02],[at(14),-4.76],[at(15),-5.13],
+  [at(16),-5.05],[at(17),-5.92],[at(18),-6.283]]
+ paths[3]=lane
+}
 // From the counter, through the shop door, around the goose and up the centre aisle.
 const evening=sample({id:'A',evening:true,mid:5,stop:'Fountain',points:[
  [-4.35,-7.31],[-3.76,-5.76],[-3.6,-4.4],[-3.58,-2.64],[-3.14,-1.18],[-2.65,.85],
@@ -65,7 +83,7 @@ const headings={
 const ease=t=>clamp(t)**2*(3-2*clamp(t))
 export function pose(s,turn=0,tilt=0){
  const [x,z]=pos(s)
- const keys=headings[active.evening?'evening':active.id]
+ const keys=active.look||headings[active.evening?'evening':active.id]
  let yaw=keys[0][1]
  for(let i=1;i<keys.length;i++){
   const [start,a]=keys[i-1],[end,b]=keys[i]
@@ -73,7 +91,7 @@ export function pose(s,turn=0,tilt=0){
   if(s<=end)break
  }
  const indoors=active.evening?1-ease((s-2.75)/3.8):ease((s-active.join+1.15)/3.8)
- const counter=active.evening?0:ease((s-stops[2])/(length-stops[2]))
+ const counter=active.evening||active.look?0:ease((s-stops[2])/(length-stops[2]))
  const height=mix(eye,1.72,indoors)
  const pitch=mix(-.156,-.102,indoors)-.066*counter
  return [x,height,z,yaw+.365*counter+turn,pitch+tilt]

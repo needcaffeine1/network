@@ -1,11 +1,12 @@
 import {loadArt} from './atelier.js'
 import {renderer} from './render.js'
-import {paths as ways,selectWay,pos,pose,active,clamp,length,stops} from './scene.js'
+import {useCafeWalk,paths as ways,selectWay,pos,pose,active,clamp,length,stops} from './scene.js'
 import {journey} from './vision.js'
 import {makePlan,miniPlan,unit,updateTracks} from './plan.js'
 
 
 const $=id=>document.getElementById(id),body=document.body,canvas=$('scene')
+useCafeWalk()
 selectWay(1)
 const gate=active.route[200][2],door=stops[2]-.68
 const paths={
@@ -71,7 +72,7 @@ function ui(){
  $('exitRoom').hidden=paused?!atDoor():!inside()
  const fork=!paused&&leg?.to==='Signpost'&&place
  $('gardenTurn').hidden=!fork
- const label=fork?'Follow the left arrow':paused?'':leg?.to==='East lane'&&place?'Continue to the cinema':leg?(place?({'Square':'Meet Luna','Gate':'Show your tickets','Clock tower':'Visit Étoile','Bags':'Enter the cinema','Rose arch':'Return to the signpost','Crossing':'Continue to the café'}[leg.to]||'Enter · '+leg.to):''):place?'Enter the '+place:station()?(room==='garden'?'Check the chargers':'Pick up a bouquet'):''
+ const label=fork?'Follow the left arrow':paused?'':leg?(place?({'Square':'Meet Luna','Gate':'Show your tickets','Clock tower':'Visit Étoile','Bags':'Enter the cinema','Rose arch':'Return to the signpost'}[leg.to]||'Enter · '+leg.to):''):place?'Enter the '+place:station()?(room==='garden'?'Check the chargers':'Pick up a bouquet'):''
  $('doorAction').hidden=!label
  $('doorAction').textContent=label
  $('walkTip').hidden=!!label
@@ -258,18 +259,14 @@ function walk(from,to,done,story=-1){
   gardenTurn.onclick=()=>walk('Signpost','Rose arch',()=>walk('Rose arch','Signpost',left,story),story)
   return walk('Square','Signpost',left,story)
  }
- if(from==='Cinema'&&to==='Café'){
-  return walk('Cinema','Crossing',()=>walk('East lane','Café',done,story),story)
- }
  const cinema=['Cinema','Gate','Bags','Box office'].includes(to)
- if(cinema&&['Shopfront','Café'].includes(from)){
-  return walk('Café','East lane',()=>walk('Crossing',to,done,story),story)
- }
- const evening=to==='Crossing'||cinema&&['Florist','Crossing'].includes(from)
- const index=to==='Signpost'&&from==='Square'?0:evening?5:cinema||to==='Square'?2:['Café','East lane'].includes(to)?3:['Bookshop','Clock tower','Étoile’s house'].includes(to)?4:to==='Florist'&&story===0?0:1
+ const cafeLeg=to==='Café'||(to==='Cinema'&&['Shopfront','Café'].includes(from))
+ if(from==='Shopfront')from='Café'
+ const evening=cinema&&from==='Florist'
+ const index=cafeLeg?3:to==='Signpost'&&from==='Square'?0:evening?5:cinema||to==='Square'?2:['Bookshop','Clock tower','Étoile’s house'].includes(to)?4:to==='Florist'&&story===0?0:1
  selectWay(index)
- const end=to==='Gate'?stops[1]+2.3:to==='Crossing'?eveningStart():to==='Signpost'?active.fork:to==='Rose arch'?gate:to==='East lane'?active.join:evening?length:to==='Square'?0:to==='Florist'?doorAt():to==='Garden'?gate:['Clock tower','Étoile’s house'].includes(to)?active.route[550][2]:stops[1]
- const start=from==='Cinema'&&to==='Box office'?stops[1]+2.3:from==='Cinema'?length:from==='East lane'?active.join:from==='Florist'&&to==='Garden'?doorAt():from==='Signpost'?active.fork:from==='Rose arch'?gate:from==='Café'?stops[1]:from==='Box office'?stops[1]:from==='Garden'&&index===1?gate:from==='Bookshop'&&index===4?stops[1]:from==='Crossing'?eveningStart():0
+ const end=to==='Gate'?stops[1]+2.3:to==='Signpost'?active.fork:to==='Rose arch'?gate:(evening||cafeLeg&&to==='Cinema')?length:to==='Square'?0:to==='Florist'?doorAt():to==='Garden'?gate:['Clock tower','Étoile’s house'].includes(to)?active.route[550][2]:stops[1]
+ const start=from==='Cinema'&&to==='Box office'?stops[1]+2.3:from==='Cinema'?length:from==='Florist'&&to==='Garden'?doorAt():from==='Signpost'?active.fork:from==='Rose arch'?gate:from==='Café'?stops[1]:from==='Box office'?stops[1]:from==='Garden'&&index===1?gate:from==='Bookshop'&&index===4?stops[1]:0
  const label=(story<0?'':('ABCDE'[story]+' · '))+to
  leg={end,done,to,label}
  paths.street=[[start,from],[end,to]].sort((a,b)=>a[0]-b[0])
@@ -277,12 +274,12 @@ function walk(from,to,done,story=-1){
  layout();canvas.focus()
 
 }
-function eveningStart(){return active.route[150][2]}
+
 function doorAt(){return stops[2]-.68}
 function arrive(){
  const next=leg.done
  if(!atDoor())return
- if(!['East lane','Crossing','Signpost','Rose arch'].includes(leg.to))showRoom(true)
+ if(!['Signpost','Rose arch'].includes(leg.to))showRoom(true)
  next()
 }
 const titles=['The invitation','One last photo','Two seats together','Something sweet','A little bookmark']
@@ -385,7 +382,7 @@ function chooseMap(i){
  pausePreview();selected=i;selectWay(i);updateTracks()
  ;[...$('ways').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
  $('progress').value=0
- $('heading').textContent=reverse?'Florist → Square':'Square → Florist'
+ $('heading').textContent=i===3?(reverse?'Cinema → Café → Square':'Square → Café → Cinema'):(reverse?'Florist → Square':'Square → Florist')
  $('here').querySelector('span').textContent='Start story '+active.id
  marker()
 }

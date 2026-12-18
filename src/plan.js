@@ -86,7 +86,7 @@ function labels(){
 }
 const layer=(id,mini=false)=>`<g id="${id}"><g data-track></g>${mini?'':labels()}<g data-eye><path fill="${rust}" opacity=".22" stroke="none" d="M0 0L-22 -35Q0 -47 22 -35Z"/><circle r="${mini?23:13}" fill="${ink}" stroke="white" stroke-width="3"/><path d="M-6 4L0 -7 6 4 0 2Z" fill="white" stroke="none" ${mini?'transform="scale(2)"':''}/></g></g>`
 export function makePlan(){
- return `<svg id="town" viewBox="-588 -362 1176 796" aria-label="Five paths from the square to the flower shop" xmlns="http://www.w3.org/2000/svg">${paperDefs}<g stroke="#657666" stroke-width="1.12">${planArt()}</g>${layer('townLayer')}</svg>`
+ return `<svg id="town" viewBox="-588 -362 1176 796" aria-label="Five village walks from the square" xmlns="http://www.w3.org/2000/svg">${paperDefs}<g stroke="#657666" stroke-width="1.12">${planArt()}</g>${layer('townLayer')}</svg>`
 }
 export function miniPlan(){
  return `<svg viewBox="-560 -350 1120 765" stroke="${green}" stroke-width="5">${box(-7.6,-10.8,8,6.4,'#dee6d7')+circ(.4,3.25,1.84,'#aed0c9')+circ(.4,3.25,.61,paper)+box(2.68,.84,4.65,.3,green)+rep(3,i=>rep(4,j=>box(3.3+.77*j,1.89+i*.85,.57,.52,stone)))+beds.map(([x,z,w,d])=>box(x-w/2,z-d/2,w,d,'#b2c399')).join('')}${layer('smallLayer',true)}</svg>`
@@ -95,7 +95,7 @@ export function updateTracks(span){
  let others=paths.filter(p=>p!==active)
  document.querySelector('#townLayer [data-track]').innerHTML=others.map(p=>path(p,paper,8)+path(p,'#526f63',3.6,'stroke-dasharray="5 8"')).join('')+
  path(active,paper,11)+path(active,rust,5.8)+circ(.58,9.05,.225,paper,'stroke="#42594a" stroke-width="2.4"')+circ(-3.6,-1.7,.225,paper,'stroke="#42594a" stroke-width="2.4"')+
- [[.65,10.8],[-4.35,-7.31]].map(([x,z])=>circ(x,z,.34,rust,'stroke="white" stroke-width="3"')).join('')+
+ [active.route[0],active.route.at(-1)].map(([x,z])=>circ(x,z,.34,rust,'stroke="white" stroke-width="3"')).join('')+
  paths.map((p,i)=>`<g data-choice="${i}">${pin(i,p===active)}${path(p,'transparent',27,'pointer-events="stroke"')}</g>`).join('')
  document.querySelector('#smallLayer [data-track]').innerHTML=others.map(p=>path(p,'#6e847a',7,'stroke-dasharray="9 16"')).join('')+path(span?{...active,route:active.route.filter(p=>p[2]>=span[0]&&p[2]<=span[1])}:active,rust,12)
 }
