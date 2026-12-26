@@ -143,7 +143,7 @@ export function gardenStory({intro,film,note,travel,end,places}){
    $('shutter').disabled=true
   }
   $('shutter').onclick=()=>{
-   if(!charged)return note(walking?'gardenTable':'flowers',walking?'ROSE GARDEN':'AT THE FLOWER SHOP','“Oh… I thought it was charging.”',camera+'<p class="battery">0%　·　Battery empty</p><p>The screen goes dark before the shutter clicks.</p>',[['Go back to the chargers',()=>station(true)]])
+   if(!charged)return note(walking?'gardenTable':'flowers',walking?'ROSE GARDEN':'AT THE FLOWER SHOP','“Huh? The screen went dark.”',camera+'<p class="battery">0%　·　Battery empty</p><p>The screen goes dark before the shutter clicks.</p>',[['“Wasn’t that the green one?”',()=>note(walking?'gardenTable':'flowers',walking?'ROSE GARDEN':'AT THE FLOWER SHOP','“Oh… I thought it was charging.”',camera+'<p class="battery">0%　·　Battery empty</p><p>The battery you took was never charging. The two lights looked the same to you.</p>',[['Go back to the chargers',()=>station(true)]])]])
    const [,readyCaption,position,size]=subjects[shot]
    const caption=pictures&&moved?'The garden, the way you framed it.':readyCaption
    print=`<figure class="snapshot"><div class="print toned ${places?['fountain','shopkeeper','postman'][shot]:''}" style="${pictures?'background-image:url('+(framed||pictures[shot])+');':''}background-position:${position};background-size:${size}"></div><figcaption>${caption}</figcaption></figure>`

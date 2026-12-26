@@ -54,7 +54,7 @@ $('planbox').innerHTML=makePlan()
 $('mini').textContent='Map'
 $('mini').setAttribute('aria-label','Village map')
 canvas.insertAdjacentHTML('afterend','<div id="threshold"><button id="doorAction"></button><span id="walkTip">Hold ↑ to walk · Drag to look around</span></div>')
-body.insertAdjacentHTML('beforeend','<div id="rooms"><div class="bookbar">  <a class="brand" href="index.html"><svg><use href="#sprig"/></svg>Through Many Eyes</a>  <div class="booktools">  <button id="leaveRoom">← Walk</button>  <label class="vision"><svg><use href="#eyes"/></svg><select id="lens" aria-label="Colour view"><option value="-1">Original</option><option value="0">Protan</option><option value="1">Deutan</option><option value="2">Tritan</option></select></label>  <button id="returnPage" hidden>End story</button>  <a id="walkLink" href="index.html">New walk</a>  </div> </div> <div id="spread">  <div id="framePage">   <div id="scenePage"></div>   <button id="enlarge" aria-label="Expand illustration" aria-pressed="false"><svg><use href="#zoom"/></svg></button>  </div>  <div id="margin"></div> </div> <nav id="tabs" aria-label="Village places"></nav> <div id="stagePage" hidden></div> </div>')
+body.insertAdjacentHTML('beforeend','<div id="rooms"><div class="bookbar">  <a class="brand" href="index.html"><svg><use href="#sprig"/></svg>Do We See the Same?</a>  <div class="booktools">  <button id="leaveRoom">← Walk</button>  <label class="vision"><svg><use href="#eyes"/></svg><select id="lens" aria-label="Colour view"><option value="-1">Original</option><option value="0">Protan</option><option value="1">Deutan</option><option value="2">Tritan</option></select></label>  <button id="returnPage" hidden>End story</button>  <a id="walkLink" href="index.html">New walk</a>  </div> </div> <div id="spread">  <div id="framePage">   <div id="scenePage"></div>   <button id="enlarge" aria-label="Expand illustration" aria-pressed="false"><svg><use href="#zoom"/></svg></button>  </div>  <div id="margin"></div> </div> <nav id="tabs" aria-label="Village places"></nav> <div id="stagePage" hidden></div> </div>')
 $('stagePage').append($('friday'))
 document.querySelector('.booktools').prepend($('kept'))
 const bridge=window.walkBridge={atDoor:()=>!!pending,toIntro:intro,toMap:()=>{intro();map(true)},walk,exit:leave,home:intro}
@@ -154,6 +154,8 @@ function card(tag,title,message,choices=[],image='',back='Close'){
  popup.querySelector('h2').textContent=title
  const line=popup.querySelector('p');line.textContent=message
  const list=$('visitChoices');list.replaceChildren()
+ // A question the story is waiting on: the answer leads, not the way out.
+ list.classList.toggle('lead',back==='Not yet')
  for(const [name,action] of (back?[...choices,[back,()=>{}]]:choices)){
   const b=document.createElement('button');b.textContent=name
   b.onclick=()=>{if(typeof action==='string'){line.textContent=action;return}popup.close();action()}

@@ -84,9 +84,12 @@ export function sweetShop({intro,film,note,travel,end,places}){
   $('taste').onclick=()=>{
    const flavours=picked.map(i=>tray[i]),other=flavours.find(k=>k!==0)
    const quote=other!==undefined?'“Oh, is this '+flavour[other].toLowerCase()+'?”':drinks[drink]!==1?'“Is this '+flavour[drinks[drink]].toLowerCase()+' juice?”':'“Strawberry! My favourite.”'
-   note('filmNight','DURING THE FILM',quote,`<div class="receipt">${order()}</div><p>${flavours.map(n=>flavour[n]).join(' and ').toLowerCase().replace(/^./,s=>s.toUpperCase())} jellies. ${flavour[drinks[drink]]} juice.</p>`,
-    // A wrong flavour always leads back to the café. A right order keeps its two endings.
-    right()?[['Keep watching',finish],['Swap a jelly for a biscuit',()=>end(3,'“Half each?”','<p>Luna breaks a biscuit in two. You pass her a jelly as the first stars appear on screen.</p>')]]:[['Go back to the café',()=>places?.walkTo?travel('Cinema','Café',()=>shop(true)):shop(true)]])
+   const list=`<div class="receipt">${order()}</div>`,mix=`<p>${flavours[0]===flavours[1]?'Two '+flavour[flavours[0]].toLowerCase():flavours.map(n=>flavour[n]).join(' and ').toLowerCase().replace(/^./,s=>s.toUpperCase())} jellies. ${flavour[drinks[drink]]} juice.</p>`
+   if(right())return note('filmNight','DURING THE FILM',quote,list+mix,[['Keep watching',finish],['Swap a jelly for a biscuit',()=>end(3,'“Half each?”','<p>Luna breaks a biscuit in two. You pass her a jelly as the first stars appear on screen.</p>')]])
+   // A wrong flavour: Luna asks, you answer, she says what it is, and you choose to eat it or go back.
+   const jelly=other!==undefined,got=jelly?flavour[other].toLowerCase():flavour[drinks[drink]].toLowerCase()+' juice',asked=jelly?'strawberry':'apple juice'
+   note('filmNight','DURING THE FILM',quote,list+'<p>Luna holds '+(jelly?'the jelly':'the cup')+' up to the light of the screen.</p>',[[jelly?'“Isn’t it strawberry?”':'“Isn’t it apple?”',()=>
+    note('filmNight','DURING THE FILM','“I think this '+(jelly?'one’s ':'is ')+got+'.'+(jelly&&drinks[drink]!==1?' The juice tastes different, too.':'')+'”',list+mix+'<p>“Oh… I thought I picked '+(jelly?'strawberry':'apple')+'.”</p>',[[jelly?'Eat them anyway':'Drink it anyway',()=>end(3,'“It’s fine. I like '+got+' too.”',list+'<p>Luna laughs and passes you a jelly as the little boat sails across the screen.</p>')],['Go back to the café',()=>places?.walkTo?travel('Cinema','Café',()=>shop(true)):shop(true)]])]])
   }
  }
  function finish(){end(3,'“Here, you have one.”','<div class="receipt">'+order()+'</div><p>Luna passes you a jelly as the little boat sails across the screen.</p>')}

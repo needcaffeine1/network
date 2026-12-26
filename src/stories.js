@@ -117,8 +117,10 @@ function cinema({intro,film,note,travel,end,places}){
    if(!places?.walkTo)return office(true)
    travel('Cinema','Box office',()=>office(true))
   }
-  note('filmNight','IN THE AISLE',together?'“Here we are, side by side.”':'“Wait… aren’t we sitting together?”',tickets(issued)+'<p>'+detail+'</p>',
-    together?[['Take our seats',sit],['Look at the seating plan again',ask]]:[['Ask the clerk to change our seats',ask]])
+  if(together)return note('filmNight','IN THE AISLE','“Here we are, side by side.”',tickets(issued)+'<p>'+detail+'</p>',[['Take our seats',sit],['Look at the seating plan again',ask]])
+  // Apart: Luna asks, you answer, the tickets explain, and then you go back to the clerk.
+  note('filmNight','IN THE AISLE','“Wait… aren’t we sitting together?”',tickets(issued)+'<p>Luna holds the two tickets side by side.</p>',[['“Didn’t I pick two seats together?”',()=>
+   note('filmNight','IN THE AISLE','“These say '+issued.map(seat).join(' and ')+'.”',tickets(issued)+'<p>'+detail+'</p><p>“Oh… I thought '+(changed?'those seats were free':'they were next to each other')+'.”</p>',[['Ask the clerk to change our seats',ask]])]])
  }
  function sit(){
   const seated=new Set()

@@ -1,4 +1,4 @@
-# Through Many Eyes · v18.2
+# Do We See the Same? · v18.2
 
 ## 로컬 실행
 

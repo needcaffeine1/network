@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>if(window===window.top)location.replace('./index.html#picture-book')</script>
-<title>Through Many Eyes · Across the Square</title>
+<title>Do We See the Same? · Across the Square</title>
 <link rel="icon" href="./favicon.svg">
 <style>
 :root{--paper:#faf7ef;--ink:#253c35;--red:#9d402d;--rule:#d8ccba;--muted:#5e6258;--book:Georgia,"AppleMyungjo","Batang","Noto Serif CJK KR",serif}
@@ -198,7 +198,7 @@ function switchMode(n){stop();mode=n;render()}
 el('walk').onclick=()=>switchMode('walk');el('book').onclick=()=>switchMode('book');
 el('signs').onclick=()=>{if(!paused){hidden=!hidden;render()}};el('close').onclick=()=>el('paper').close();
 el('redo').onclick=()=>{visited=read=done=hidden=false;trail=[];go('square',true)};
-el('info').onclick=()=>popup('Two ways to explore','Through Many Eyes','<p><b>Explore.</b> Choose a place in the picture and follow the footprints. Stop by the fountain or take another path.</p><p><b>Read.</b> Turn the pages with the arrow keys. The square and the fountain share one picture.</p><p class="small">The ticket comparison uses a deutan simulation based on Machado et al. (2009). Individual experiences vary.</p><a href="./">Play the illustrated walk</a>');
+el('info').onclick=()=>popup('Two ways to explore','Do We See the Same?','<p><b>Explore.</b> Choose a place in the picture and follow the footprints. Stop by the fountain or take another path.</p><p><b>Read.</b> Turn the pages with the arrow keys. The square and the fountain share one picture.</p><p class="small">The ticket comparison uses a deutan simulation based on Machado et al. (2009). Individual experiences vary.</p><a href="./">Play the illustrated walk</a>');
 document.addEventListener('keydown',e=>{if(!el('paper').open&&mode==='book'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}});
 el('backWalk').onclick=()=>parent.document.getElementById('view').click()
 document.addEventListener('keydown',e=>{
