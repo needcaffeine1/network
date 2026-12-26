@@ -22,6 +22,9 @@ export function gardenStory({intro,film,note,travel,end,places}){
   ['The florist','Under the red awning.','57% 46%','265%'],
   ['The postman','A letter for you.','6% 78%','330%']]:frames
  const camera='<span class="cameraArt"></span>'
+ // Directions of the three ready-made views, and the view the player frames by hand.
+ const aims=[[Math.PI,.04],[-1.32,-.51],[1.31,-.46]]
+ let aim=null,framed='',moved=false
  intro(1,'THE GARDEN',camera,walking?'“The roses have finally bloomed. Could you take a photo before the film? My camera’s nearly flat. At the table inside the arch, take the battery with the green light.”<br><i>Luna</i>':'“Brume, could you take a photo from the flower shop before the film? My camera’s nearly flat. There’s a charging table in the garden.”<br><i>Luna</i>','Garden',()=>station(false))
  function station(review){
   film.show('charging',`<div class="gardenBack toned"></div><div class="counterTop toned"></div>
@@ -66,6 +69,7 @@ export function gardenStory({intro,film,note,travel,end,places}){
  function compose(){
   film.show('cameraScene',view+`<div class="viewfinder"><small>AZAHAR　·　THROUGH THE LENS</small><h2>Choose a view, then take a photo.</h2>
    <div class="print toned" role="img" id="frame"></div>
+   <div class="lookPad" id="lookPad" hidden><button id="lookL" aria-label="Turn left">◀</button><button id="lookU" aria-label="Look up">▲</button><span>Drag the picture to look around</span><button id="lookD" aria-label="Look down">▼</button><button id="lookR" aria-label="Turn right">▶</button></div>
    <div class="subjects">${subjects.map(([t],i)=>`<button id="subject${i}" aria-label="${t}"><span class="miniPrint toned"></span><span>${t}</span></button>`).join('')}</div>
    <div class="photoButtons">${back}<button id="shutter" class="solid"><span class="cameraArt toned" aria-hidden="true"></span>Take photo</button></div></div>`,true)
   bindBack()
@@ -76,7 +80,7 @@ export function gardenStory({intro,film,note,travel,end,places}){
    $('frame').textContent=''
    $('frame').classList.remove('emptyFrame');$('shutter').disabled=false
    const [name,,position,size]=subjects[i]
-   if(pictures)$('frame').style.backgroundImage='url('+pictures[i]+')'
+   if(pictures){$('frame').style.backgroundImage='url('+pictures[i]+')';aim=aims[i].slice();framed=pictures[i];moved=false;$('lookPad').hidden=!snap}
    else if(places)$('frame').className='print toned '+['fountain','shopkeeper','postman'][i]
    $('frame').style.backgroundPosition=position;$('frame').style.backgroundSize=size
    $('frame').setAttribute('aria-label',name)
@@ -89,7 +93,48 @@ export function gardenStory({intro,film,note,travel,end,places}){
    thumb.style.backgroundSize=size
    $('subject'+i).onclick=()=>select(i)
   })
-  if(shot>=0)select(shot)
+  const snap=pictures&&window.walkBridge.snap
+  let queued=false
+  function look(dx,dy){
+   if(!snap||!aim)return
+   aim[0]+=dx;aim[1]=Math.max(-.9,Math.min(.55,aim[1]+dy));moved=true
+   if(queued)return
+   queued=true
+   requestAnimationFrame(()=>{
+    queued=false
+    try{framed=snap(aim[0],aim[1])}catch{return}
+    $('frame').style.backgroundImage='url('+framed+')'
+    $('frame').setAttribute('aria-label','Your own view of the garden')
+    subjects.forEach((f,k)=>$('subject'+k).setAttribute('aria-pressed','false'))
+   })
+  }
+  if(snap){
+   const f=$('frame');let from=null
+   f.classList.add('canLook');f.tabIndex=0
+   f.onpointerdown=e=>{if(!aim)return;from=[e.clientX,e.clientY];f.setPointerCapture(e.pointerId);f.classList.add('looking')}
+   f.onpointermove=e=>{
+    if(!from)return
+    const w=f.clientWidth||1
+    look((from[0]-e.clientX)/w*1.15,(e.clientY-from[1])/w*.9)
+    from=[e.clientX,e.clientY]
+   }
+   f.onpointerup=f.onpointercancel=()=>{from=null;f.classList.remove('looking')}
+   f.onkeydown=e=>{
+    const step={ArrowLeft:[-.14,0],ArrowRight:[.14,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key]
+    if(step){e.preventDefault();look(...step)}
+   }
+   const turn=(id,dx,dy)=>$(id).onclick=()=>look(dx,dy)
+   turn('lookL',-.2,0);turn('lookR',.2,0);turn('lookU',0,.1);turn('lookD',0,-.1)
+  }
+  if(shot>=0){
+   const keep=moved&&framed&&aim?[aim.slice(),framed]:null
+   select(shot)
+   if(keep){
+    aim=keep[0];framed=keep[1];moved=true
+    $('frame').style.backgroundImage='url('+framed+')'
+    subjects.forEach((f,k)=>$('subject'+k).setAttribute('aria-pressed','false'))
+   }
+  }
   else{
    $('frame').style.backgroundImage='none'
    $('frame').classList.add('emptyFrame')
@@ -99,8 +144,9 @@ export function gardenStory({intro,film,note,travel,end,places}){
   }
   $('shutter').onclick=()=>{
    if(!charged)return note(walking?'gardenTable':'flowers',walking?'ROSE GARDEN':'AT THE FLOWER SHOP','“Oh… I thought it was charging.”',camera+'<p class="battery">0%　·　Battery empty</p><p>The screen goes dark before the shutter clicks.</p>',[['A Little Change',()=>station(true)]])
-   const [,caption,position,size]=subjects[shot]
-   print=`<figure class="snapshot"><div class="print toned ${places?['fountain','shopkeeper','postman'][shot]:''}" style="${pictures?'background-image:url('+pictures[shot]+');':''}background-position:${position};background-size:${size}"></div><figcaption>${caption}</figcaption></figure>`
+   const [,readyCaption,position,size]=subjects[shot]
+   const caption=pictures&&moved?'The garden, the way you framed it.':readyCaption
+   print=`<figure class="snapshot"><div class="print toned ${places?['fountain','shopkeeper','postman'][shot]:''}" style="${pictures?'background-image:url('+(framed||pictures[shot])+');':''}background-position:${position};background-size:${size}"></div><figcaption>${caption}</figcaption></figure>`
    preview()
   }
  }

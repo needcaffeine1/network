@@ -1,7 +1,7 @@
 import "./ambience.js"
 import {doorX,inFlorist,counter,arrangements} from './florist.js'
 import {paintPosy} from './posy-art.js'
-import {pathTo,drawGuide,stops,tasks,films} from './guide.js'
+import {pathTo,routeTo,drawGuide,stops,tasks,films} from './guide.js'
 import {district} from './lanes.js'
 import {listener,chat,rounds} from './neighbours.js'
 import {openBag} from './satchel.js'
@@ -255,6 +255,24 @@ function captureGarden(){
   return shot.toDataURL('image/jpeg',.91)
  })
  document.body.style.setProperty('--bench-view','url('+bridge.photos[3]+')')
+ // Let the camera scene frame any direction from the same spot.
+ bridge.snap=(angle,tilt)=>{
+  const p=[x,1.58,z,angle,tilt];p.showFlowers=flowersReady;p.guestFlowers=bridge.isGuest();p.garden=true;p.free=true;p.locals=locals;p.lane='B'
+  // Indoors the scene is not laid out, so give it a size for this one frame.
+  const main=document.querySelector('main'),was=canvas.style.cssText
+  main.style.setProperty('display','block','important');main.style.visibility='hidden'
+  canvas.style.cssText=was+';position:fixed;left:0;top:0;width:720px;height:480px;display:block'
+  try{
+   draw(p,false,clock,Number($('crowd').value),clock,null)
+   const w=canvas.width,h=canvas.height,sw=Math.min(w,h*1.5),sh=sw/1.5
+   if(w&&h)ctx.drawImage(canvas,(w-sw)/2,(h-sh)/2,sw,sh,0,0,720,480)
+  }finally{
+   canvas.style.cssText=was
+   main.style.removeProperty('display');main.style.visibility=''
+   dirty=true
+  }
+  return shot.toDataURL('image/jpeg',.88)
+ }
  dirty=true
 }
 function face(angle){stop();player.yaw=angle;player.tilt=0;dirty=true}
@@ -491,7 +509,7 @@ const keys={arrowup:'w',arrowdown:'s',arrowleft:'left',arrowright:'right',w:'w',
 let movedAt=0
 function integrate(now){
  if(!held.size)return
- const seconds=k=>held.has(k)?Math.max(0,Math.min(8,(now-Math.max(movedAt,held.get(k)+110))/1000)):0
+ const seconds=k=>held.has(k)?Math.max(0,Math.min(8,(now-Math.max(movedAt,held.get(k)))/1000)):0
  player.yaw+=(seconds('right')-seconds('left'))*1.34
  const f=seconds('w')-seconds('s'),r=seconds('d')-seconds('a')
  advance(f,r,2.8/(f&&r?Math.SQRT2:1))
@@ -499,14 +517,22 @@ function integrate(now){
 }
 function release(k){
  if(!held.has(k))return
- integrate(performance.now());held.delete(k)
+ const now=performance.now(),t=(now-held.get(k))/1000
+ integrate(now);held.delete(k)
+ // Movement starts on the first frame of a hold. A quick tap is topped up to one clear step.
+ if(!walking())return
+ if(k==='left'||k==='right'){
+  const rest=.04-t*1.34
+  if(rest>0){player.yaw+=(k==='left'?-1:1)*rest;dirty=true}
+ }else{
+  const rest=.24-t*2.8
+  if(rest>0){advance(k==='w'?1:k==='s'?-1:0,k==='a'?-1:k==='d'?1:0,rest);dirty=true}
+ }
 }
 function press(k){
  if(!walking()||held.has(k))return
  const now=performance.now();integrate(now);if(choosing)return
  movedAt=now;held.set(k,now)
- if(k==='left'||k==='right')player.yaw+=(k==='left'?-1:1)*.04
- else advance(k==='w'?1:k==='s'?-1:0,k==='a'?-1:k==='d'?1:0,.24)
  dirty=true
 }
 function advance(f,r,d){
@@ -555,7 +581,7 @@ for(const b of document.querySelectorAll('[data-key]')){
  const k=b.dataset.key
  b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();b.setPointerCapture(e.pointerId);press(k)}
  b.onlostpointercapture=()=>release(k)
- b.onclick=e=>{if(!e.detail){press(k);held.delete(k)}}
+ b.onclick=e=>{if(!e.detail){press(k);release(k)}}
  b.oncontextmenu=e=>e.preventDefault()
 }
 canvas.onpointerdown=e=>{if(!walking()||e.button!==0)return;canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,player.yaw,player.tilt]}
@@ -604,25 +630,41 @@ function footprints(){
  if(site?.id===goal&&goal!=='sign')return []
  // Place prints at fixed intervals from the destination so they stay on the stones.
  const {x,z}=player
- if(!footRoute||footRoute.goal!==goal||Math.hypot(x-footRoute.x,z-footRoute.z)>1.25){
-  const path=pathTo(player,goal,+$('crowd').value===2?[]:[...locals,{x:1.42,z:-2.61}])
+ // Finding a route is slow, so keep it while the walker stays near it. Recomputing
+ // every few steps made holding an arrow key stutter.
+ let [off,at]=footRoute&&footRoute.goal===goal&&footRoute.path.length>1?alongRoute(footRoute.path,x,z):[Infinity,0]
+ if(off>1.7&&!(footRoute&&footRoute.goal===goal&&footRoute.path.length<2&&Math.hypot(x-footRoute.x,z-footRoute.z)<1.25)){
+  at=0
+  const path=routeTo(player,goal,+$('crowd').value===2?[]:[...locals,{x:1.42,z:-2.61}])
   if(goal==="sign"&&path.length)path.push([signpost.x,signpost.z+.7])
   const marks=[]
-  let gap=.16,side=1
+  let gap=.16,side=1,done=0,total=0
+  for(let i=1;i<path.length;i++)total+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1])
   for(let i=path.length-1;i>0;i--){
    const [a,b]=path[i],[u,v]=path[i-1],len=Math.hypot(a-u,b-v)
    if(!len)continue
    const dx=(a-u)/len,dz=(b-v)/len
    for(;gap<len;gap+=.49){
     const px=a-dx*gap+dz*side*.093,pz=b-dz*gap-dx*side*.093
-    if(clear(px,pz))marks.push({x:px,z:pz,angle:Math.atan2(-dx,-dz),side})
+    if(clear(px,pz))marks.push({x:px,z:pz,angle:Math.atan2(-dx,-dz),side,s:total-done-gap})
     side=-side
    }
-   gap-=len
+   gap-=len;done+=len
   }
-  footRoute={x,z,goal,marks}
+  footRoute={x,z,goal,marks,path}
  }
- return footRoute.marks.filter(q=>Math.hypot(q.x-x,q.z-z)<6.6)
+ // Prints already walked over are dropped.
+ return footRoute.marks.filter(q=>q.s>at-.2&&Math.hypot(q.x-x,q.z-z)<6.6)
+}
+function alongRoute(path,x,z){
+ let best=Infinity,at=0,run=0
+ for(let i=1;i<path.length;i++){
+  const [a,b]=path[i-1],[u,v]=path[i],dx=u-a,dz=v-b,len=Math.hypot(dx,dz)||1e-6
+  const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(len*len))),d=Math.hypot(a+dx*t-x,b+dz*t-z)
+  if(d<best){best=d;at=run+len*t}
+  run+=len
+ }
+ return [best,at]
 }
 function tick(now){
  const dt=Math.min(.17,(now-last)/1000);last=now

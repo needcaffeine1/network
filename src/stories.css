@@ -320,3 +320,14 @@
 #friday.reel .shareTreats .wordy{flex-basis:100%}
 #friday .packed #pack{min-width:74px}
 #friday .giveBook .wordy{margin-top:8px}
+
+/* Free look in the viewfinder. */
+#friday.cameraScene #frame.canLook{cursor:grab;touch-action:none;user-select:none;background-size:cover;background-position:center}
+#friday.cameraScene #frame.canLook.looking{cursor:grabbing}
+#friday.cameraScene #frame.canLook:focus-visible{outline:2px solid #24483e;outline-offset:2px}
+#friday .lookPad{display:flex;align-items:center;justify-content:center;gap:6px;margin:8px auto 0;font:italic 14px Georgia,serif;color:#5d4c35}
+#friday .lookPad span{padding:0 6px}
+#friday .lookPad button{min-width:38px;min-height:38px;padding:0;border:1px solid #bea984;border-radius:50%;background:#fffaf0;color:#23473d;font:16px/1 Georgia,serif}
+#friday .lookPad button:hover{background:#f6e6ba}
+@container(max-height:540px) and (min-width:570px){#friday.cameraScene .viewfinder .lookPad{grid-column:2;margin-top:0}}
+@container(max-width:480px){#friday .lookPad span{display:none}}

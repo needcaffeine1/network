@@ -24,8 +24,25 @@ function spacious(x,z){
  }
  return safeGrid.get(k)
 }
+// The café is reached along the west lane, past its terrace, and not through the lanes behind it.
+const via={cafeSouth:[-15.25,8],cafeMid:[-15.25,2.5]}
+function approach(p,id){
+ if(id!=='cafe'||p.x< -13.4)return null
+ return p.z>5?'cafeSouth':'cafeMid'
+}
+export function routeTo(p,id,people=[]){
+ const mid=approach(p,id)
+ if(mid){
+  const first=pathTo(p,mid,people)
+  if(first.length){
+   const [x,z]=via[mid],rest=pathTo({x,z},id,people)
+   if(rest.length)return [...first,...rest.slice(1)]
+  }
+ }
+ return pathTo(p,id,people)
+}
 export function pathTo(p,id,people=[],wide=true){
- const end=stops[id]
+ const end=stops[id]||via[id]
  if(!end)return []
  const origin=[p.x,p.z],key=(x,z)=>x*256+z
  const free=(x,z)=>clear(x,z)&&people.every(q=>Math.hypot(q.x-x,q.z-z)>.63)
@@ -70,7 +87,7 @@ export function drawGuide(p,id,people){
  const g=document.querySelector('#townLayer [data-track]')
  g.replaceChildren()
  if(!id)return
- const pts=pathTo(p,id,people).map(([x,z])=>[x*30,z*30].join(',')).join(' ')
+ const pts=routeTo(p,id,people).map(([x,z])=>[x*30,z*30].join(',')).join(' ')
  if(!pts)return
  const [x,z]=stops[id]
  g.innerHTML='<polyline points="'+pts+'" fill="none" stroke="#fffaed" stroke-width="9" stroke-linejoin="round"/><polyline points="'+pts+'" fill="none" stroke="#714631" stroke-dasharray="6 9" stroke-linecap="round" stroke-width="4.6"/><circle cx="'+x*30+'" cy="'+z*30+'" r="10" fill="#fff8e7" stroke="#714631" stroke-width="4"/><circle cx="'+x*30+'" cy="'+z*30+'" r="4" fill="#714631"/>'
