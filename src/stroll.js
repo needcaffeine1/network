@@ -339,7 +339,7 @@ function signView(){
 // A short click on a visible shop door also works. A drag continues to turn the camera.
 canvas.addEventListener('pointerup',e=>{
  if(!drag||!walking()||Math.hypot(e.clientX-drag[0],e.clientY-drag[1])>6)return
- const site=nearby(player,pending?.id==='luna')
+ const site=nearby(player,pending?.id==='luna',pending?.id)
  if(site?.id==='counter'&&flowersReady){
   const r=canvas.getBoundingClientRect(),m=camera([player.x,1.81,player.z,player.yaw,-.125+player.tilt],r.width/r.height)
   const u=2*(e.clientX-r.left)/r.width-1,v=1-2*(e.clientY-r.top)/r.height
@@ -395,9 +395,10 @@ function browseFlowers(index){
  }
 }
 function interact(selection){
- const site=nearby(player,pending?.id==='luna')
+ const site=nearby(player,pending?.id==='luna',pending?.id)
  if(!site||!walking())return
  stop()
+ if(site.turn)face(site.angle)
  if(site.id==='sign')return askFork()
  if(site.id==='arch'){
   card('ROSE GARDEN','At the arch','A narrow path runs between the flower beds.',[
@@ -475,7 +476,7 @@ function announce(key,message,target){
 }
 function ui(){
  const goal=destination()
- const site=nearby(player,pending?.id==='luna'),id=site?.id
+ const site=nearby(player,pending?.id==='luna',pending?.id),id=site?.id
  const label=id==='counter'&&!flowersReady?'Talk to the florist':site?(pending?.id===id&&saved?'Resume · '+site.name:id==='luna'?'Talk to Luna':actions[id]):''
  const {x,z,yaw}=player
  const here=site?.name||district(x,z)
@@ -628,7 +629,7 @@ function footprints(){
  if(!$('trailEnabled').checked||choosing||passing||!pending)return []
  const goal=destination()
  if(!goal)return []
- const site=nearby(player,pending.id==='luna')
+ const site=nearby(player,pending.id==='luna',pending.id)
  if(site?.id===goal&&goal!=='sign')return []
  // Place prints at fixed intervals from the destination so they stay on the stones.
  const {x,z}=player

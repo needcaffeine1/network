@@ -42,7 +42,8 @@ export function move(p,dx,dz){
  }
 }
 export const luna={x:1.14,z:5.98}
-export function nearby({x,z,yaw},meeting=false){
+const doorstep={tickets:[1.3,.9],cinema:[1.25,.9],cafe:[2.2,1.1],books:[2.2,1.1],house:[1.8,1.1],desk:[1.6,.5]}
+export function nearby({x,z,yaw},meeting=false,goal=''){
  const room=shopAction({x,z,yaw})
  if(room)return room
  if(Math.abs(x+3.6)<.95&&z>=-4.4&&z< -3.55&&Math.cos(yaw)>.45)return {id:'shop',name:'Florist'}
@@ -53,6 +54,7 @@ export function nearby({x,z,yaw},meeting=false){
  }
  for(const [id,name,a,b,r] of sites){
   const dx=a-x,dz=b-z,d=Math.hypot(dx,dz),angle=Math.atan2(dx,-dz)
+  if(id===goal&&doorstep[id]&&d<=r+doorstep[id][1]&&Math.abs(dx)<=doorstep[id][0]&&z>=(id==='desk'?.8:b+.2))return {id,name,angle,turn:true}
   if(d>r)continue
   if(id==='desk'&&(z<.8||Math.abs(dx)>1.07))continue
   if(id==='arch'&&(Math.abs(dx)>1.25||z<b+.12))continue
