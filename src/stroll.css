@@ -174,3 +174,29 @@ body[data-hour="6"] #scene{filter:brightness(.91)}
 .portraits span{display:block;font:italic clamp(13px,1.25cqw,16px)/1.28 Georgia,serif;margin-top:4px}
 #friday #meetAgain{margin:8px 0 0 10px;padding:6px 11px;border-radius:18px;min-height:36px}
 @media(max-width:520px){#friends{padding:7px}.portraits{gap:4px}.portraits i{width:95%}#friday #friends p{font-size:15px}}
+
+/* A persistent mode bar, above the independently scrolling picture book. */
+body.stroll>header{position:sticky;top:0;z-index:12;background:var(--paper);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+body.stroll>header .modes{background:#ebece3;justify-self:center;white-space:nowrap;gap:2px;padding:4px}
+body.stroll>header .modes button{display:flex;min-height:38px;padding:0 clamp(11px,1.35vw,21px);font-size:15px}
+body.stroll>header .modes button[aria-pressed=true]{background:#21483d;color:#fffbef}
+#pictureFrame{flex:1 1 0;width:100%;min-height:0;border:0;background:var(--paper)}
+#friday.delivery:has(.openingActions){overflow:auto}
+#friday .openingActions{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:18px 0 4px;max-width:100%}
+#friday .openingActions .openingView,#friday .openingActions #meetAgain{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;margin:0;border:1px solid #bdaa87;border-radius:24px;background:#fffaf0;color:#24483e;text-shadow:none;min-height:44px;white-space:nowrap;font:600 16px/1.2 Georgia,serif}
+#friday .openingActions #meetAgain{padding:0 18px}
+#friday .openingActions #meetAgain:hover{background:#28493f;color:#fffaf0}
+#friday .openingActions .openingView{padding:0 0 0 16px;gap:12px;position:relative}
+#friday .openingView:after{content:'';pointer-events:none;position:absolute;right:15px;width:6px;height:6px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:translateY(-2px) rotate(45deg)}
+#friday .openingActions #openingLens{appearance:none;-webkit-appearance:none;cursor:pointer;color:inherit;background:transparent;margin:0;min-height:28px;border:0;border-radius:0;border-left:1px solid #d4c6ab;padding:2px 34px 2px 12px;font:16px Georgia,serif}
+#friday .openingView:focus-within{outline:2px solid #346754;outline-offset:2px}
+#friday .openingActions #openingLens:focus{outline:0}
+#instructions .trailChoice{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:bold}
+#instructions #trailEnabled{width:19px;height:19px;accent-color:#25483b}
+@container(max-width:930px){#friday .openingActions{gap:9px;justify-content:center}#friday .openingActions .openingView,#friday .openingActions #meetAgain{font-size:15px}}
+@container(max-width:465px){#friday .openingActions{display:grid;grid-template-columns:minmax(0,260px);margin-top:12px}#friday .openingActions .openingView{justify-content:space-between}#friday .openingActions #openingLens{width:115px}}
+@media(max-width:910px){body.stroll>header{padding-inline:12px}body.stroll #home{font-size:0;gap:0;justify-self:start}body.stroll #home svg{display:block}body.stroll>header .extra{gap:8px}}
+@media(max-width:690px){body.stroll>header{display:grid;height:94px;grid-template-rows:42px 48px;grid-template-columns:1fr auto;gap:0;padding:0 12px 4px}body.stroll #home{display:flex;font-size:17px;gap:6px}body.stroll #home svg{width:24px;height:24px}body.stroll>header .modes{grid-row:2;grid-column:1/-1;max-width:100%}body.stroll>header .modes button{font-size:14px;padding:0 12px;min-height:36px}body.stroll>header .modes svg{width:15px}body.stroll>header .extra .placesLink{font-size:12px;display:block}}
+@media(max-width:375px){body.stroll>header .modes button{padding:0 9px;gap:4px}body.stroll #home{font-size:15px}body.stroll #home svg{display:none}}
+@media(max-width:330px){body.stroll>header .modes svg{display:none}}
+@media(max-height:500px) and (min-width:475px){body.stroll>header{display:grid;grid-template-columns:1fr auto 1fr;grid-template-rows:46px;height:46px;padding:0 6px}body.stroll>header .modes{grid-area:1/2}body.stroll #home{font-size:0}body.stroll>header .extra .placesLink{display:none}}

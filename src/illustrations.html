@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(window===window.top)location.replace('./index.html#picture-book')</script>
 <title>Through Many Eyes · Across the Square</title>
 <link rel="icon" href="./favicon.svg">
 <style>
@@ -76,11 +77,15 @@ aside{padding:5px 0}h1{font-size:27px;margin:5px 0 10px}
 @media(max-width:560px){header{padding:12px 0 10px;gap:12px}.brand{font-size:21px}.brand:before{font-size:16px;margin-right:6px}nav button{font-size:13px;padding:3px 10px;min-height:32px}#spots span{font-size:13px;padding:3px 7px}#spots span:before{font-size:11px;margin-right:2px}#links button{font-size:14px}footer{font-size:12px}#links button:after{font-size:15px}}
 @media(max-width:370px){#links{grid-template-columns:1fr}.brand{font-size:19px}.fig{gap:0}}
 @media(prefers-reduced-motion:reduce){#painting img{transition:none}}
+header{padding:8px 0;justify-content:flex-end;border-bottom:1px solid var(--rule)}
+header .brand{font:italic 18px var(--book);margin-right:auto}
+header .brand:before{content:none}
+main{padding-block:clamp(12px,2vh,26px)}
 </style>
 </head>
 <body>
 <div class="page">
-<header><div class="brand"><a style="color:inherit;text-decoration:none" href="./">Through Many Eyes</a></div><nav aria-label="Reading mode"><button id="walk">Explore</button><button id="book">Read</button></nav></header>
+<header><div class="brand">Across the Square</div><nav aria-label="Reading mode"><button id="walk">Explore</button><button id="book">Read</button></nav></header>
 <main>
 <div>
 <div id="painting">
@@ -95,7 +100,7 @@ aside{padding:5px 0}h1{font-size:27px;margin:5px 0 10px}
 <aside><div aria-live="polite"><div class="kicker" id="time"></div><h1 id="title"></h1><p id="caption"></p><p id="echo"></p></div>
 <div id="links"></div><div id="hint"></div></aside>
 </main>
-<footer><a style="color:inherit" href="./">Play the walk</a><span>Across the Square · A picture book</span><div><button class="under" id="redo">Restart</button>　<button class="under" id="info">About</button></div></footer>
+<footer><button class="under" id="backWalk">← Walk</button><span>Across the Square · A picture book</span><div><button class="under" id="redo">Restart</button>　<button class="under" id="info">About</button></div></footer>
 </div>
 <dialog id="paper" aria-labelledby="subject"><div class="line"><span class="kicker" id="stamp"></span><button class="under" id="close">Close ×</button></div><h2 id="subject"></h2><div id="content"></div></dialog>
 <script>
@@ -195,5 +200,9 @@ el('signs').onclick=()=>{if(!paused){hidden=!hidden;render()}};el('close').oncli
 el('redo').onclick=()=>{visited=read=done=hidden=false;trail=[];go('square',true)};
 el('info').onclick=()=>popup('Two ways to explore','Through Many Eyes','<p><b>Explore.</b> Choose a place in the picture and follow the footprints. Stop by the fountain or take another path.</p><p><b>Read.</b> Turn the pages with the arrow keys. The square and the fountain share one picture.</p><p class="small">The ticket comparison uses a deutan simulation based on Machado et al. (2009). Individual experiences vary.</p><a href="./">Play the illustrated walk</a>');
 document.addEventListener('keydown',e=>{if(!el('paper').open&&mode==='book'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}});
+el('backWalk').onclick=()=>parent.document.getElementById('view').click()
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!el('paper').open)parent.document.getElementById('view').click()
+})
 arrive('square')
 </script></body></html>

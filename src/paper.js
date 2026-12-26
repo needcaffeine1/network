@@ -216,6 +216,13 @@ export function flats(p,time,people,castTime=time,inked=false){
  add(sheet('cafe',512,116,0,()=>bookSign('Café','#346251')),-15.73,3.29,-5.23,2.78,.63)
  add(sheet('book-sign',512,116,0,()=>bookSign('Bookshop','#884431')),16.03,3.26,-5.92,3.2,.73)
  if(p.free){
+  for(const mark of p.prints||[]){
+   const o=sheet('ink-boot'+mark.side,88,172,0,()=>{
+    if(mark.side<0){c.translate(88,0);c.scale(-1,1)}
+    path('M23 102C18 84 5 68 8 42C10 14 30 3 52 7C81 12 84 48 76 69L64 100Z M24 118L62 115L64 148Q60 166 43 165Q22 163 23 146Z','#96785a','#fff6dc',5)
+   })
+   list.push({o,x:mark.x,y:.026,z:mark.z,w:.162,h:.32,angle:mark.angle,tilt:Math.PI/2})
+  }
   if(p.showFlowers&&p[2]<1&&p[0]>-8&&p[0]<1){
    for(const item of arrangements(p.guestFlowers)){
     const art=sheet('posy-'+item.index+'-'+item.dye,420,550,0,()=>paintPosy(c.canvas,item,0,[1,0]))

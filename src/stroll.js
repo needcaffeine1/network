@@ -1,7 +1,7 @@
 import "./ambience.js"
 import {doorX,inFlorist,counter,arrangements} from './florist.js'
 import {paintPosy} from './posy-art.js'
-import {drawGuide,stops,tasks,films} from './guide.js'
+import {pathTo,drawGuide,stops,tasks,films} from './guide.js'
 import {district} from './lanes.js'
 import {listener,chat,rounds} from './neighbours.js'
 import {openBag} from './satchel.js'
@@ -38,7 +38,7 @@ let forkChoice=null,choosing=false,wheelUntil=0
 window.addEventListener('wheel',()=>{
  if(choosing||performance.now()<wheelUntil)wheelUntil=performance.now()+170
 },{capture:true,passive:true})
-let metFriends=false,flowersReady=false
+let reading=false,metFriends=false,flowersReady=false
 let passing=0,noticeKey=""
 function stop(){cancelAnimationFrame(passing);passing=0;held.clear();drag=null;dirty=true}
 const vision=journey({stop,refresh:()=>dirty=true,resume:stop,showNote:()=>{}})
@@ -89,6 +89,7 @@ function walk(from,to,done,index){
  saved=false;outside()
 }
 function intro(){
+ if(reading)picture(false)
  if(!opening&&body.classList.contains('stroll'))bridge.trip.setView(...vision.view)
  stop();map(false);startAtSquare();story=-1
  bridge.visit(0);outside();opening=true
@@ -106,9 +107,12 @@ function intro(){
   vision.setView(...bridge.trip.view)
  }
  label.append(picker)
- $('friday').querySelector('.deliveryText').append(label)
+ const settings=document.createElement('div')
+ settings.className='openingActions'
+ settings.append(label)
+ $('friday').querySelector('.deliveryText').append(settings)
  const root=$('friday'),menu=root.querySelector('.deliveryText')
- menu.insertAdjacentHTML('beforeend','<button class="bare" id="meetAgain">Meet the friends</button>')
+ settings.insertAdjacentHTML('beforeend','<button class="bare" id="meetAgain">Meet the friends</button>')
  root.insertAdjacentHTML('beforeend',`<div id="friends"><article>
  <small>AZAHAR　·　FRIDAY AFTERNOON</small>
  <h2 tabindex="-1">An evening in the square</h2>
@@ -191,7 +195,30 @@ function marker(){
  const {x,z,yaw}=player
  document.querySelector('#townLayer [data-eye]').setAttribute('transform','translate('+x*unit+' '+z*unit+') rotate('+yaw*180/Math.PI+')')
 }
+const bookFrame=$('pictureFrame')
+function picture(show){
+ reading=show
+ stop();vision.cancel()
+ document.querySelector('main').hidden=show
+ bookFrame.hidden=!show
+ $('pictureMode').setAttribute('aria-pressed',String(show))
+ if(show){
+  if(!bookFrame.hasAttribute('src'))bookFrame.src='illustrations.html?v=183'
+  bridge.trip.setView(...vision.view)
+  bookFrame.style.filter=vision.view[1]?'url(#tint)':'none'
+  $('layout').setAttribute('aria-pressed','false')
+  $('view').setAttribute('aria-pressed','false')
+ }else{
+  $('layout').setAttribute('aria-pressed',String(mapping))
+  $('view').setAttribute('aria-pressed',String(!mapping))
+ }
+}
+$('pictureMode').onclick=()=>{if(!reading)picture(true)}
+document.querySelector('#sheet a[href="illustrations.html"]').onclick=e=>{
+ e.preventDefault();$('sheet').close();picture(true)
+}
 function map(show){
+ if(reading)picture(false)
  stop();vision.cancel();mapping=show
  body.classList.toggle('planning',show)
  $('layout').setAttribute('aria-pressed',String(show))
@@ -205,9 +232,10 @@ function map(show){
  document.querySelector('.mapkey').textContent=goal?'▲ You   ·   Route to '+stops[goal][2]:'▲ You are here'
  requestAnimationFrame(centreMap);body.classList.remove('expanded');$('returnWalk').textContent=opening?'Back to letters':'Back to village'}
 }
-$('mini').onclick=$('layout').onclick=()=>map(!mapping)
+$('mini').onclick=()=>map(!mapping)
+$('layout').onclick=()=>map(true)
 $('returnWalk').onclick=()=>map(false)
-$('view').onclick=()=>{if(mapping)map(false);else closeIntro()}
+$('view').onclick=()=>{if(reading||mapping){map(false);$('view').focus()}else closeIntro()}
 $('zoomMap').onclick=()=>{
  const pan=$('pan'),on=pan.classList.toggle('enlarged')
  $('zoomMap').setAttribute('aria-pressed',String(on));$('zoomMap').textContent=on?'−':'＋'
@@ -457,7 +485,7 @@ function ui(){
  if(local)talk.textContent='Talk to the '+({reader:'reader',post:'postman',usher:'usher'})[local.id]
  $('walkTip').hidden=!!local||!!label||Math.hypot(x-.65,z-10.8)>1.45
 }
-function walking(){return !passing&&!choosing&&!!draw&&!opening&&!mapping&&!body.classList.contains('album')&&!document.querySelector('dialog[open]')&&$('visionOptions').hidden}
+function walking(){return !reading&&!passing&&!choosing&&!!draw&&!opening&&!mapping&&!body.classList.contains('album')&&!document.querySelector('dialog[open]')&&$('visionOptions').hidden}
 const keys={arrowup:'w',arrowdown:'s',arrowleft:'left',arrowright:'right',w:'w',a:'a',s:'s',d:'d'}
 // Integrate real held time on render AND release. A slow frame must not swallow a short step.
 let movedAt=0
@@ -556,8 +584,8 @@ window.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]')||body.classList.contains('album')||e.target.matches('input,select'))return
  const k=e.key.toLowerCase()
  if(choosing&&keys[k]){e.preventDefault();return}
- if(!e.repeat&&k==='m')return map(!mapping)
- if(k==='escape'){if(mapping)map(false);else vision.cancel();return}
+ if(!e.repeat&&k==='m')return map(reading||!mapping)
+ if(k==='escape'){if(reading||mapping)map(false);else vision.cancel();return}
  if(!walking())return
  if(k==='e'&&!e.repeat)return talk.hidden?interact():talk.click()
  if(keys[k]){e.preventDefault();if(!e.repeat)press(keys[k])}
@@ -566,9 +594,39 @@ window.addEventListener('keyup',e=>release(keys[e.key.toLowerCase()]))
 window.addEventListener('blur',stop)
 document.addEventListener('visibilitychange',stop)
 new ResizeObserver(()=>dirty=true).observe(canvas)
+let footRoute=null
+$('trailEnabled').onchange=()=>{footRoute=null;dirty=true}
+function footprints(){
+ if(!$('trailEnabled').checked||choosing||passing||!pending)return []
+ const goal=destination()
+ if(!goal)return []
+ const site=nearby(player,pending.id==='luna')
+ if(site?.id===goal&&goal!=='sign')return []
+ // Place prints at fixed intervals from the destination so they stay on the stones.
+ const {x,z}=player
+ if(!footRoute||footRoute.goal!==goal||Math.hypot(x-footRoute.x,z-footRoute.z)>1.25){
+  const path=pathTo(player,goal,+$('crowd').value===2?[]:[...locals,{x:1.42,z:-2.61}])
+  if(goal==="sign"&&path.length)path.push([signpost.x,signpost.z+.7])
+  const marks=[]
+  let gap=.16,side=1
+  for(let i=path.length-1;i>0;i--){
+   const [a,b]=path[i],[u,v]=path[i-1],len=Math.hypot(a-u,b-v)
+   if(!len)continue
+   const dx=(a-u)/len,dz=(b-v)/len
+   for(;gap<len;gap+=.49){
+    const px=a-dx*gap+dz*side*.093,pz=b-dz*gap-dx*side*.093
+    if(clear(px,pz))marks.push({x:px,z:pz,angle:Math.atan2(-dx,-dz),side})
+    side=-side
+   }
+   gap-=len
+  }
+  footRoute={x,z,goal,marks}
+ }
+ return footRoute.marks.filter(q=>Math.hypot(q.x-x,q.z-z)<6.6)
+}
 function tick(now){
  const dt=Math.min(.17,(now-last)/1000);last=now
- if(!opening&&!mapping&&!body.classList.contains('album')){
+ if(!reading&&!opening&&!mapping&&!body.classList.contains('album')){
   if(held.size)integrate(performance.now())
   const people=Number($('crowd').value)
   const animate=!people&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.querySelector('dialog[open]')&&!choosing
@@ -576,6 +634,7 @@ function tick(now){
   if(dirty||(animate&&now-painted>125)){
    const {x,z,yaw,tilt}=player
    const p=choosing?signView():[x,1.81,z,yaw,-.125+tilt]
+   p.prints=footprints()
    p.lane=x< -12?'D':x>12?'E':'C';p.showFlowers=flowersReady;p.guestFlowers=bridge.isGuest();p.garden=true;p.free=true;p.locals=locals
    if(companion||pending?.id==='luna')p.companion=[buddy.x,buddy.z,companion&&held.size>0]
    draw(p,held.size>0||!!drag,clock,people,clock,vision.transform)
@@ -585,6 +644,7 @@ function tick(now){
  requestAnimationFrame(tick)
 }
 intro()
+if(location.hash==='#picture-book'){picture(true);history.replaceState(null,'',location.pathname+location.search)}
 loadArt().then(()=>{
  draw=renderer(canvas,true);$('loading').hidden=true;requestAnimationFrame(tick)
 }).catch(err=>{$('loading').textContent='Could not load the artwork. Reload to try again.';console.error(err)})

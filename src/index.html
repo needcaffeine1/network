@@ -10,11 +10,11 @@
 <link rel="preload" as="image" href="people.png">
 <link rel="stylesheet" href="posy.css">
 <link rel="stylesheet" href="village.css">
-<link rel="stylesheet" href="stories.css">
+<link rel="stylesheet" href="stories.css?v=183">
 <link rel="preload" as="image" href="keepsakes.png">
 <link rel="preload" as="image" href="square.png">
 
-<style>.extra .placesLink{display:block;font-weight:bold;color:#903d2b;border-bottom:1px solid #b88865;padding:5px 0}@media(max-width:610px){.extra .placesLink{font-size:12px}.extra #show{display:none}body:not(.inStory) #home{font-size:0;gap:0}body:not(.inStory) #home svg{display:block}}</style><link rel="stylesheet" href="places.css"><link rel="stylesheet" href="residents.css"><link rel="stylesheet" href="stroll.css"><style>
+<style>.extra .placesLink{display:block;font-weight:bold;color:#903d2b;border-bottom:1px solid #b88865;padding:5px 0}@media(max-width:610px){.extra .placesLink{font-size:12px}.extra #show{display:none}body:not(.inStory) #home{font-size:0;gap:0}body:not(.inStory) #home svg{display:block}}</style><link rel="stylesheet" href="places.css"><link rel="stylesheet" href="residents.css"><link rel="stylesheet" href="stroll.css?v=183"><style>
 .album #friday .gardenBack,.album #friday .storyPaint.gardenTable{background:var(--bench-view,url(places/garden.webp)) center/cover}
 </style>
 <link rel="stylesheet" href="satchel.css"></head>
@@ -33,8 +33,8 @@
 </defs></svg>
 <header>
 <button class="brand" id="home" aria-label="Through Many Eyes · Start over"><svg><use href="#sprig"/></svg>Through Many Eyes</button>
-<div class="modes" aria-label="Explore"><button id="layout" aria-pressed="true"><svg><use href="#plan"/></svg>Map</button><button id="view" aria-pressed="false"><svg><use href="#eyes"/></svg>Walk</button></div>
-<div class="extra"><a class="placesLink" href="village.html">Village</a><button id="show" title="Jump to the open-air cinema"><svg viewBox="0 0 24 24"><path d="M2 4h20v16H2zM2 5q8 3 3 10l-1 5M22 5q-8 3-3 10l1 5"/><path d="m12 7 1.3 3 3.2.2-2.4 2.2.7 3.2-2.8-1.7-2.8 1.7.7-3.2-2.4-2.2 3.2-.2Z" fill="#e7b45c" stroke-width="1"/></svg>Cinema</button><a href="illustrations.html">Picture book</a><button id="how" aria-label="How to play"><svg><use href="#help"/></svg></button></div>
+<div class="modes" aria-label="Explore"><button id="layout" aria-pressed="true"><svg><use href="#plan"/></svg>Map</button><button id="view" aria-pressed="false"><svg><use href="#eyes"/></svg>Walk</button><button id="pictureMode" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Picture book</button></div>
+<div class="extra"><a class="placesLink" href="village.html">Village</a><button id="show" title="Jump to the open-air cinema"><svg viewBox="0 0 24 24"><path d="M2 4h20v16H2zM2 5q8 3 3 10l-1 5M22 5q-8 3-3 10l1 5"/><path d="m12 7 1.3 3 3.2.2-2.4 2.2.7 3.2-2.8-1.7-2.8 1.7.7-3.2-2.4-2.2 3.2-.2Z" fill="#e7b45c" stroke-width="1"/></svg>Cinema</button><button id="how" aria-label="How to play"><svg><use href="#help"/></svg></button></div>
 </header>
 <main>
 <div class="viewport">
@@ -100,6 +100,7 @@
 <dialog id="visit"><div id="visitArt"></div><article><small></small><h2></h2><p aria-live="polite"></p><div id="visitChoices"></div></article></dialog>
 
 </main>
+<iframe id="pictureFrame" title="Picture book" hidden></iframe>
 <dialog id="sheet"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <div id="instructions"><small>THROUGH MANY EYES</small><h2>Friday in the square</h2>
 <p><b>A · The invitation.</b> Take the letter, choose a sign at the fountain and walk inside the florist’s shop. Pick up a bouquet at the counter. Keep the ticket until the lights come back on. Then write directions for Étoile and try following them together.</p>
@@ -108,9 +109,10 @@
 <p><b>D · Something sweet.</b> Use the tongs to pack sweets, choose a drink and bring both to the film.</p>
 <p><b>E · A little bookmark.</b> Pick a book, colour a bookmark and meet Étoile at her door beside the postbox. You can compare the same drawing through both views.</p>
 <p><b>Village map.</b> Follow the dotted line or take a detour. The marker shows your position and direction. Press M to open or close the map. Your story stays where you left it.</p>
+<label class="trailChoice"><input type="checkbox" id="trailEnabled" checked> Show footprints on the path</label><p>Footprints lead to the next stop. At the signpost, choose an arrow to continue. You can always take another path.</p>
 <p><b>Walking.</b> Scroll down to walk forward and up to walk back. Drag to look around. On a trackpad, scroll with two fingers or swipe sideways to sidestep. Use ↑ and ↓ to walk, ← and → to turn, or W A S D to move. On touchscreens, hold the walking buttons. Click the action or press E near a place to interact. Leave a room and return to resume your activity.</p>
 <p><b>Color view.</b> You start in Deutan at full strength. Use the eye menu to change the simulation and its strength. Compare with the original colors at any point where the controls appear. This is an illustration of differences in color perception. Individual experiences vary.</p>
 <p class="note">The demo converts sRGB to linear RGB, applies the model from <a href="https://doi.org/10.1109/TVCG.2009.113" target="_blank" rel="noopener">Machado et al. (2009)</a>, then converts back to sRGB. The Tritan view approximates tritanomaly.</p><a href="illustrations.html">Read the picture book</a></div>
 </dialog>
-<script type="module">import "./stroll.js"</script>
+<script type="module">import "./stroll.js?v=183"</script>
 </body></html>
