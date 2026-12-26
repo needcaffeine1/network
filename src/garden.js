@@ -1,4 +1,4 @@
-import {$,button,label} from './story-ui.js'
+import {$,button} from './story-ui.js'
 const view='<div class="gardenView toned"></div>'
 const charger=(i,live)=>`<button class="dock" id="dock${i}" aria-label="${i?'Right':'Left'} charger"><span class="dockArt toned"></span><span class="light toned ${live?'live':''}"></span><span class="status" hidden>${live?'<svg class="bolt" viewBox="0 0 16 22" aria-hidden="true"><path d="M8 1H14L9 9H15L3 21L6 12H1Z" fill="currentColor"/></svg>':'×'}</span></button>`
 const frames=[
@@ -28,7 +28,7 @@ export function gardenStory({intro,film,note,travel,end,places}){
  intro(1,'THE GARDEN',camera,walking?'“The roses have finally bloomed. Could you take a photo before the film? My camera’s nearly flat. At the table inside the arch, take the battery with the green light.”<br><i>Luna</i>':'“Brume, could you take a photo from the flower shop before the film? My camera’s nearly flat. There’s a charging table in the garden.”<br><i>Luna</i>','Garden',()=>station(false))
  function station(review){
   film.show('charging',`<div class="gardenBack toned"></div><div class="counterTop toned"></div>
-   <div class="stationTop"><small>${review?label:'THE GARDEN　·　BATTERY 8%'}</small>
+   <div class="stationTop"><small>${review?'BACK AT THE CHARGING TABLE':'THE GARDEN　·　BATTERY 8%'}</small>
    <h2>${review?'Look back at the charging table':'Which battery will you take?'}</h2>
    <p>${review?'Have another look at the lights.':'“Just take the one with the green light.”'}</p></div>
    <div class="dockRow">${charger(0,live===0)}${charger(1,live===1)}</div>
@@ -143,7 +143,7 @@ export function gardenStory({intro,film,note,travel,end,places}){
    $('shutter').disabled=true
   }
   $('shutter').onclick=()=>{
-   if(!charged)return note(walking?'gardenTable':'flowers',walking?'ROSE GARDEN':'AT THE FLOWER SHOP','“Oh… I thought it was charging.”',camera+'<p class="battery">0%　·　Battery empty</p><p>The screen goes dark before the shutter clicks.</p>',[['A Little Change',()=>station(true)]])
+   if(!charged)return note(walking?'gardenTable':'flowers',walking?'ROSE GARDEN':'AT THE FLOWER SHOP','“Oh… I thought it was charging.”',camera+'<p class="battery">0%　·　Battery empty</p><p>The screen goes dark before the shutter clicks.</p>',[['Go back to the chargers',()=>station(true)]])
    const [,readyCaption,position,size]=subjects[shot]
    const caption=pictures&&moved?'The garden, the way you framed it.':readyCaption
    print=`<figure class="snapshot"><div class="print toned ${places?['fountain','shopkeeper','postman'][shot]:''}" style="${pictures?'background-image:url('+(framed||pictures[shot])+');':''}background-position:${position};background-size:${size}"></div><figcaption>${caption}</figcaption></figure>`
@@ -152,6 +152,6 @@ export function gardenStory({intro,film,note,travel,end,places}){
  }
  function preview(){
   if(places)places.parcel={art:print,label:subjects[shot][0]+' · one print'}
-  note(walking?'gardenTable':'flowers',walking?'ROSE GARDEN':'AT THE FLOWER SHOP','A print for Luna',print,[['Retake',compose],['A Little Change',()=>station(true)],['Take it to Luna',()=>travel(walking?'Garden':'Florist','Cinema',()=>end(1,'“I’ll keep this one.”',print+'<p>Luna slips your photo into her bag just as the lights go down.</p>'))]],true)
+  note(walking?'gardenTable':'flowers',walking?'ROSE GARDEN':'AT THE FLOWER SHOP','A print for Luna',print,[['Retake',compose],['Look at the chargers again',()=>station(true)],['Take it to Luna',()=>travel(walking?'Garden':'Florist','Cinema',()=>end(1,'“I’ll keep this one.”',print+'<p>Luna slips your photo into her bag just as the lights go down.</p>'))]],true)
  }
 }

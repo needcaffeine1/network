@@ -117,7 +117,7 @@ function insideWalk(to,arrive){
   return promptScene('tower','AT ÉTOILE’S DOOR','Étoile opens the door. A ribbon is peeking out of your book.','Show her the bookmark',arrive,places.parcel?.art||'')
  case 'Cinema':
   if(story===1||story===3){
-   // Coming back after A Little Change, Luna is already seated and the film is on.
+   // Coming back from the café, Luna is already seated and the film is on.
    const again=places.seated;places.seated=true
    return promptScene('filmNight','THE AISLE',again?'“You’re back! Come and sit down.”':'“Over here! I saved you a seat.”',story===1?'Give Luna the photo':again?'Sit down with Luna':'Share the bag with Luna',arrive,places.parcel?.art||'','luna')
   }

@@ -1,4 +1,4 @@
-import {$,button,backdrop,prop,label} from './story-ui.js'
+import {$,button,backdrop,prop} from './story-ui.js'
 import {picture} from './friday-art.js'
 const flavour=['Strawberry','Apple','Orange']
 const fruit=[
@@ -22,7 +22,7 @@ export function sweetShop({intro,film,note,travel,end,places}){
  const right=()=>picked.every(i=>tray[i]===0)&&drinks[drink]===1
  intro(3,'THE CAFÉ',prop('sack'),'“Could you bring me two strawberry jellies and an apple juice? The red ones are strawberry and the green ones are apple. I’ll bring the biscuits.”<br><i>Luna</i>','Café',()=>shop(false))
  function shop(review){
-  film.show('tableScene',backdrop('terrace')+`<article class="letterCard sweetPage"><small>${review?label:'CAFÉ　·　LUNA’S ORDER'}</small>
+  film.show('tableScene',backdrop('terrace')+`<article class="letterCard sweetPage"><small>${review?'BACK AT THE CAFÉ':'CAFÉ　·　LUNA’S ORDER'}</small>
    <h2>Two jellies and a juice</h2>
    <p class="fineprint">Two strawberry jellies and an apple juice. <br>“Red for strawberry, green for apple, orange for orange.”</p>
    ${review?'<div class="ends aids">'+button('stamps','Fruit stamps',true)+button('sleeves','Cup sleeves',true)+'</div>':''}
@@ -85,7 +85,8 @@ export function sweetShop({intro,film,note,travel,end,places}){
    const flavours=picked.map(i=>tray[i]),other=flavours.find(k=>k!==0)
    const quote=other!==undefined?'“Oh, is this '+flavour[other].toLowerCase()+'?”':drinks[drink]!==1?'“Is this '+flavour[drinks[drink]].toLowerCase()+' juice?”':'“Strawberry! My favourite.”'
    note('filmNight','DURING THE FILM',quote,`<div class="receipt">${order()}</div><p>${flavours.map(n=>flavour[n]).join(' and ').toLowerCase().replace(/^./,s=>s.toUpperCase())} jellies. ${flavour[drinks[drink]]} juice.</p>`,
-    [[right()?'Keep watching':'Share what we have',finish],['Swap a jelly for a biscuit',()=>end(3,'“Half each?”','<p>Luna breaks a biscuit in two. You pass her a jelly as the first stars appear on screen.</p>')],['A Little Change',()=>places?.walkTo?travel('Cinema','Café',()=>shop(true)):shop(true)]])
+    // A wrong flavour always leads back to the café. A right order keeps its two endings.
+    right()?[['Keep watching',finish],['Swap a jelly for a biscuit',()=>end(3,'“Half each?”','<p>Luna breaks a biscuit in two. You pass her a jelly as the first stars appear on screen.</p>')]]:[['Go back to the café',()=>places?.walkTo?travel('Cinema','Café',()=>shop(true)):shop(true)]])
   }
  }
  function finish(){end(3,'“Here, you have one.”','<div class="receipt">'+order()+'</div><p>Luna passes you a jelly as the little boat sails across the screen.</p>')}

@@ -3,7 +3,7 @@ import {gardenStory} from './garden.js'
 import {sweetShop} from './sweets.js'
 import {bookshop} from './bookmark.js'
 
-import {$,button,prop,backdrop,label} from './story-ui.js'
+import {$,button,prop,backdrop} from './story-ui.js'
 const title=['','One last photo','Two seats together','Something sweet','A little bookmark']
 export function episodes(context){
  const {film,travel,begin,home,map,places}=context
@@ -51,7 +51,7 @@ function cinema({intro,film,note,travel,end,places}){
  intro(2,'THE BOX OFFICE',prop('booth'),'“Last time we sat three rows apart! Could you get us two seats together? The green ones are free. I’ll wait for you in the square.”<br><i>Luna</i>','Box office',()=>office(false))
  function office(review){
   film.show('tableScene',backdrop('screenDay')+`<article class="letterCard boothPage">
-    <small>${review?label:'TICKET WINDOW　·　FRIDAY AT SEVEN'}</small>
+    <small>${review?'BACK AT THE TICKET WINDOW':'TICKET WINDOW　·　FRIDAY AT SEVEN'}</small>
     <h2>${review?'Try the seating plan again':'Pick two seats for the film'}</h2>
     <div class="seatKey"></div>
     <div class="screenLine">SCREEN</div>
@@ -118,7 +118,7 @@ function cinema({intro,film,note,travel,end,places}){
    travel('Cinema','Box office',()=>office(true))
   }
   note('filmNight','IN THE AISLE',together?'“Here we are, side by side.”':'“Wait… aren’t we sitting together?”',tickets(issued)+'<p>'+detail+'</p>',
-    together?[['Take our seats',sit],['A Little Change',ask]]:[['A Little Change',ask]])
+    together?[['Take our seats',sit],['Look at the seating plan again',ask]]:[['Ask the clerk to change our seats',ask]])
  }
  function sit(){
   const seated=new Set()
