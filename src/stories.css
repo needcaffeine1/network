@@ -331,3 +331,7 @@
 #friday .lookPad button:hover{background:#f6e6ba}
 @container(max-height:540px) and (min-width:570px){#friday.cameraScene .viewfinder .lookPad{grid-column:2;margin-top:0}}
 @container(max-width:480px){#friday .lookPad span{display:none}}
+
+/* Roomier tap targets. */
+#friday .revisit summary{padding:9px 0;min-height:36px;cursor:pointer}
+#friday .packed{min-height:80px;margin:6px 0 10px}

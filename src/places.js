@@ -116,7 +116,11 @@ function insideWalk(to,arrive){
  case 'Clock tower':
   return promptScene('tower','AT ÉTOILE’S DOOR','Étoile opens the door. A ribbon is peeking out of your book.','Show her the bookmark',arrive,places.parcel?.art||'')
  case 'Cinema':
-  if(story===1||story===3)return promptScene('filmNight','THE AISLE','“Over here! I saved you a seat.”',story===1?'Give Luna the photo':'Share the bag with Luna',arrive,places.parcel?.art||'','luna')
+  if(story===1||story===3){
+   // Coming back after A Little Change, Luna is already seated and the film is on.
+   const again=places.seated;places.seated=true
+   return promptScene('filmNight','THE AISLE',again?'“You’re back! Come and sit down.”':'“Over here! I saved you a seat.”',story===1?'Give Luna the photo':again?'Sit down with Luna':'Share the bag with Luna',arrive,places.parcel?.art||'','luna')
+  }
  }
  arrive()
 }
@@ -133,7 +137,7 @@ function beginWalk(i,where,object,request,destination,arrive){
 
 function browse(i){
  const old=trip.view
- story=-1;step=null;places.parcel=null;places.issued=null;places.shared=false;film.reset();keep(false);trip.setView(...old)
+ story=-1;step=null;places.parcel=null;places.issued=null;places.shared=false;places.seated=false;film.reset();keep(false);trip.setView(...old)
  if(bridge){
   page=i;body.dataset.place=pages[i][0]
   $('spread').hidden=true
@@ -305,7 +309,7 @@ function travel(from,to,arrive,landed=false){
  'Florist':story===1?[1,'THE DOORWAY','“Stand just inside the door. You can see the fountain from here.”','Frame the photo',[3,36,33,51]]:[1,'THE SHOP','“I’ve left all four on the counter. Turn them over to find your name.”','Check the bouquets',[36,39,44,38]],
  'Box office':[5,'TICKET WINDOW','“Two seats together, if you have them.”','Choose seats',[4,29,18,47]],
  'Square':[0,'THE BENCH','Luna is waiting on the bench to the right of the fountain.','Hand Luna a ticket',[59,55,23,28]],
- 'Cinema':[5,'THE AISLE',['','Luna is waiting in the back row.','Your tickets say '+(pair||[]).map(n=>'ABC'[Math.floor(n/6)]+(n%6+1)).join(' and ')+'. Find both numbers on the chairs.','Luna has saved you a seat.'][story],['','Give Luna the photo','Check our tickets','Share the bag with Luna'][story],story===2?[22,50,62,44]:[76,54,15,37]],
+ 'Cinema':[5,'THE AISLE',['','Luna is waiting in the back row.','Your tickets say '+(places.issued||[]).map(n=>'ABC'[Math.floor(n/6)]+(n%6+1)).join(' and ')+'. Find both numbers on the chairs.','Luna has saved you a seat.'][story],['','Give Luna the photo','Check our tickets','Share the bag with Luna'][story],story===2?[22,50,62,44]:[76,54,15,37]],
  'Bags':[5,'MIDDLE ROW',film.bagNote,'Inspect the bags',[25,60,50,21]],
  'Café':[3,'THE TERRACE','“What would you like?” The barista sets an empty paper bag beside the jars.','Choose the sweets',[60,33,31,23]],
  'Shopfront':[3,'THE EAST LANE','“Here you go. I put both jellies in the same bag.” The lane past the terrace leads to the cinema.','Take the bag outside',[57,32,23,25]],
@@ -335,7 +339,7 @@ function begin(i,mode=false){
  const chosenView=trip.view
  film.reset();keep(false);trip.setView(...chosenView)
  story=i;shortcut=mode;step=null
- places.parcel=null;places.issued=null;places.shared=false;places.dock=-1
+ places.parcel=null;places.issued=null;places.shared=false;places.seated=false;places.dock=-1
  places.meet=next=>{
    stopAt(0,'LUNA’S BENCH','“There you are! Let’s go before the lights go down.”','Walk together',next,[57,54,23,30],null,'Together')
    actor($scene,'brume',55,84,30)

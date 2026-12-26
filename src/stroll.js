@@ -13,7 +13,7 @@ import {makePlan,unit} from './plan.js'
 import {sites,rooms,nearby,clear,move,luna} from './ground.js'
 const $=id=>document.getElementById(id),body=document.body,canvas=$('scene'),popup=$('visit')
 const titles=['The invitation','One last photo','Two seats together','Something sweet','A little bookmark']
-const notes=['','“Could you take a photo of the rose garden before the film? My camera’s nearly flat. At the table inside the arch, take the one with the green light.”','“Could you get two seats together? The green ones are free. I’ll wait for you in the square.”','“Could you bring me two strawberry jellies and an apple juice? The red ones are strawberry and the green ones are apple. I’ll save you a seat.”','“Find a book for Étoile and make her a bookmark. How about green hills and a pink sail?”']
+const notes=['','“The roses have finally bloomed. Could you take a photo before the film? My camera’s nearly flat. At the table inside the arch, take the battery with the green light.”','“Last time we sat three rows apart! Could you get us two seats together? The green ones are free. I’ll wait for you in the square.”','“Could you bring me two strawberry jellies and an apple juice? The red ones are strawberry and the green ones are apple. I’ll bring the biscuits.”','“Étoile’s coming home today. Could you find her a book and make her a bookmark? She loves the boats in the harbour. How about green hills and a pink sail?”']
 const targets={Florist:'shop',Garden:'desk',Cinema:'cinema',Bags:'cinema',Gate:'cinema',Square:'luna','Box office':'tickets','Café':'cafe',Bookshop:'books','Clock tower':'house'}
 const player={x:.65,z:10.8,yaw:0,tilt:0}
 let mailTime=0,readerTime=0,locals=rounds(0)
