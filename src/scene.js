@@ -549,10 +549,6 @@ export function mesh(inked=false){
   }
   for(const dx of [-.73,.73])for(const dz of [-.24,.24])box(x+dx,0,t+dz,.08,.92,.08,wood)
   box(x,.92,t,1.8,.11,.72,'bf8961',true)
-  for(const dx of [-.33,.33]){
-   box(x+dx,1.03,t,.43,.1,.36,green,true)
-   box(x+dx,1.13,t,.24,.08,.26,cream,true)
-  }
   // Ticket kiosk beside the aisle. Keep the open east edge clear for the audience.
   // Inset front doors, steps, trim and handles at the three destination facades.
   for(const [X,Z,c] of [[-15.73,-5.43,green],[16.03,-6.23,red],[10.76,-6.61,'547e85']]){

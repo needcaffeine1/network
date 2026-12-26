@@ -96,7 +96,8 @@ export function bookshop({intro,film,travel,trip,note,end,places}){
   film.show('tableScene',backdrop('tower')+`<article class="letterCard compareBook"><small>ONE BOOKMARK　·　TWO VIEWS</small><h2>“We’re looking at the same drawing.”</h2>
    <div class="sideBySide">${[mine,guest].map((v,i)=>`<div><b>${i?'Étoile':'Brume'}</b>${paper(inks,false,v,'look'+i)}<span>${viewName(v)}</span></div>`).join('')}</div>
    <p class="fineprint">Two simulated views of the same pencil marks. Individual experiences vary.</p>
-   <div class="ends"><button class="giveBook" id="giveBook" aria-label="Leave the book with Étoile"><span class="toned">${cover()}</span></button></div><p class="fineprint">Tap the book to give it to Étoile.</p></article>`)
+   <div class="ends"><button class="giveBook" id="giveBook" aria-label="Leave the book with Étoile"><span class="toned">${cover()}</span></button></div><div class="ends"><button class="solid" id="giveBookWords">Give the book to Étoile</button></div></article>`)
+  $('giveBookWords').onclick=()=>$('giveBook').click()
   $('giveBook').onclick=()=>end(4,places?'“I’ll start it tonight.”':'“I’ll start it on the train home.”',`<div class="tuckedGift toned">${cover()}${paper(inks)}</div><p>Étoile slips your bookmark into the first chapter of <i>${books[book]}</i>.</p>`,[['Compare again',compare]])
  }
 }

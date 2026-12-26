@@ -80,7 +80,7 @@ export function sweetShop({intro,film,note,travel,end,places}){
   paint()
  }
  function screening(){
-  film.show('reel','<div class="cinemaPage toned">'+picture(false)+'</div><div class="lineBox">The film begins. Luna reaches into the bag.</div>'+`<button class="shareTreats" id="taste" aria-label="Share the sweets">${order()}</button>`)
+  film.show('reel','<div class="cinemaPage toned">'+picture(false)+'</div><div class="lineBox">The film begins. Luna reaches into the bag.</div>'+`<button class="shareTreats" id="taste" aria-label="Share the sweets">${order()}<span class="wordy">Share the sweets</span></button>`)
   $('taste').onclick=()=>{
    const flavours=picked.map(i=>tray[i]),other=flavours.find(k=>k!==0)
    const quote=other!==undefined?'“Oh, is this '+flavour[other].toLowerCase()+'?”':drinks[drink]!==1?'“Is this '+flavour[drinks[drink]].toLowerCase()+' juice?”':'“Strawberry! My favourite.”'

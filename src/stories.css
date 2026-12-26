@@ -32,6 +32,11 @@
 #friday .storyPaint+article small{line-height:1.4}
 #friday.storyNote .cameraArt{width:min(58%,28cqh);margin:15px auto}
 .keepsake{width:min(52%,24cqh,204px);margin:13px auto;transform:rotate(-5deg)}
+.keepsake.handed{width:min(66%,36cqh,290px);min-width:120px;transform:rotate(-3deg);cursor:pointer}
+#friday .keepsake.handed :is(.snapshot,.issuedPair,.giftBook){display:block;width:100%;margin:0}
+#friday .keepsake.handed .littleStub{font-size:clamp(14px,2.5cqh,19px)}
+#friday .keepsake.handed>.littleStub{width:100%}
+#friday .keepsake.handed:hover{translate:0 -3px}
 #friday .keepsake .cameraArt{width:100%}
 .walkers{margin:auto;width:min(60%,34cqh);aspect-ratio:1.12;background:url(garden.png) 0% 100%/300% auto;mix-blend-mode:multiply}
 #friday .stationTop,#friday .stationBottom{background-color:#fff9eb}
@@ -90,8 +95,8 @@
 .bookMark{display:block;width:100%;height:auto;margin:auto;filter:drop-shadow(2px 4px 2px #64401e35)}
 #friday .studioPage{display:grid;grid-template-columns:36% minmax(0,1fr);align-items:center;gap:4%;width:min(100%,745px)}
 .markHolder{width:min(100%,30cqh);margin:auto}
-.bookMark [data-region][role]{cursor:pointer}
-.bookMark [data-region][role]:is(:focus-visible,:hover){stroke:#241c19;stroke-width:3;outline:0;stroke-dasharray:4 3}
+.markHolder .bookMark :is([data-region],[data-hit]){cursor:pointer;outline:none}
+.markHolder .bookMark [data-region]:is(:focus-visible,:hover),.markHolder .bookMark [data-region]:has(+ [data-hit]:is(:focus-visible,:hover)){stroke:#241c19;stroke-width:3;outline:0;stroke-dasharray:4 3}
 .pencils{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));margin:28px auto 10px;max-width:360px}
 .pencils button{width:100%;height:clamp(90px,19cqh,160px);align-items:flex-end;border-radius:6px;padding-block:6px}
 #friday .pencils [aria-pressed=true]{background:#f6e3bc;outline:1px dashed #5b3c22}
@@ -222,3 +227,96 @@
  .treat b{font-size:11px;padding:2px}
  #friday .sweetPage .candyGrid em{font-size:10px}
 }
+
+/* Reuse the village's painted props as the interactive surfaces. */
+#friday .sampleSlip{display:flex;align-items:center;justify-content:center;gap:.6em;margin:10px 0;font:italic 16px Georgia;color:#574537}
+.sampleSlip i{width:2.5em;height:1.05em;display:block;background:var(--swatch);clip-path:polygon(0 4%,100% 0,88% 50%,100% 100%,0 95%,10% 50%);transform:rotate(-5deg)}
+#friday .seats .inspected .satchel{opacity:.68}
+#friday .objectAction,#friday .giveBook,#friday .giveBook span{display:block;width:100%;padding:0;margin:0 auto;background:none;border:0;box-shadow:none}
+#friday .giveBook{width:clamp(70px,13cqh,105px)}
+#friday :is(.objectAction,.giveBook,#shutter,#pack:not(:disabled),.shareTreats):hover{translate:0 -3px}
+#friday .objectAction .snapshot{width:100%;margin:0;padding:6px}
+#friday .issuedPair{display:block}
+#friday .issuedPair .littleStub{width:88%;font-size:14px}
+#friday .issuedPair .littleStub+span{transform:rotate(10deg);margin:-16% 0 0 10%}
+#friday .seatKey .littleStub{width:74px;font-size:16px}
+#friday .chair i{position:relative;background:url(places/props.png) 0 100%/300% 200% no-repeat;box-shadow:none;border:none;border-radius:0;aspect-ratio:1;isolation:isolate}
+#friday .chair i:before{content:"";position:absolute;inset:10% 25% 55%;background:var(--fabric,#f6e7cb);border:1px solid #81572a65;border-radius:12%;z-index:-1}
+#friday .chair .ink0{--fabric:#5f9b66}
+#friday .chair .ink1{--fabric:#cf544a}
+#friday .chair .ink2{--fabric:#f3c342}
+#friday .chair[aria-pressed=true]{outline:1px dashed #766144;outline-offset:-1px;background:#f6e6ba}
+#friday .chair i{font-size:19px;line-height:1;text-shadow:0 0 3px white}
+#friday.cameraScene .subjects{display:flex;flex-wrap:nowrap;gap:8px}
+#friday.cameraScene .subjects button{display:block;width:26%;max-width:128px;padding:3px;background:#fffbef;border:1px solid #b8a585}
+#friday .subjects button[aria-pressed=true]{outline:2px solid #264738;outline-offset:1px}
+#friday .miniPrint{display:block;width:100%;aspect-ratio:1.65;background:center/cover}
+#friday.cameraScene #shutter{display:block;padding:0;width:clamp(62px,10cqh,98px)}
+#friday #shutter .cameraArt{width:100%}
+#friday .packed{display:flex;align-items:center;min-height:52px}
+#friday .packed #pack{display:block;width:32%;min-width:48px;padding:0;flex-shrink:0}
+#friday .packed #pack i{width:100%}
+#friday .packed #pack:enabled{outline:1px dashed #845e3c;outline-offset:1px}
+#friday.reel .shareTreats{display:flex;background:#fff9ec;border-radius:12px;gap:5px;padding:5px;bottom:2%;box-shadow:0 3px 8px #351b1340}
+#friday .shareTreats .treat{width:clamp(54px,11cqh,98px)}
+#friday .studioPage .markHolder{min-width:min(100%,124px)}
+@container(max-width:580px){
+ #friday .studioPage .markHolder{width:min(45%,29cqh)}
+ #friday .pencils button{padding-inline:0}
+}
+
+#friday .openingView{display:inline-flex;align-items:center;gap:12px;margin-top:14px;color:#254738;font:italic 16px Georgia,serif}
+#friday .openingView select{padding:6px 12px;min-height:36px;font:16px Georgia,serif;color:inherit;border:1px solid #af9870;background:#fff9ed;border-radius:18px;cursor:pointer}
+#friday.delivery:has(.openingView){filter:var(--tint)}
+#friday.delivery:has(.openingView) :is(.toned,.carrier,.folded){filter:none}
+#friday .emptyFrame{background-color:#efe4cc;display:grid;place-items:center}
+#friday .emptyFrame:after{content:'Choose a view below';font:italic 18px Georgia;color:#5d4c35}
+#friday #shutter:disabled{opacity:.4}
+#friday .stationTop,#friday .stationBottom{z-index:1}
+#friday .shopTray #tongs,#friday .shopTray .treat,#friday .seatPlan .chair>*{pointer-events:none}
+#friday .seats button,#friday .dock,#friday .shopTray button,#friday .pencils button,#friday .chair,#friday .bunch{touch-action:manipulation}
+@container(max-height:590px){
+ #friday.delivery .deliveryText:has(.openingView){position:relative;top:auto;transform:none;padding:18px 0}
+ #friday .openingView{margin-top:7px;font-size:14px}
+}
+
+/* Keep story B usable even when the illustration is unavailable. */
+.album #friday.charging .gardenBack{background:linear-gradient(#fff8e530,#fff8e561),url(places/garden.webp) center 23%/cover}
+.album #friday.charging,.album #friday.cameraScene{padding:clamp(10px,2vh,24px) 10px;overflow:auto}
+#friday .stationBottom .ends,#friday .photoButtons{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+#friday .photoButtons button,#friday .stationBottom button{min-height:44px;min-width:130px;padding:8px 14px}
+#friday .stationBottom button:disabled,#friday .photoButtons button:disabled{opacity:.57;cursor:default}
+#friday.charging .dockRow{width:min(90cqw,101cqh);margin:0}
+#friday.charging .dock.picked{outline:2px solid #24483e;outline-offset:2px;border-radius:12px}
+#friday.cameraScene .viewfinder{width:min(100%,76cqh,640px);min-width:min(100%,340px);padding:clamp(12px,2cqh,22px)}
+#friday.cameraScene .viewfinder h2{font-size:clamp(19px,3.3cqh,27px);line-height:1.15;margin:5px 0 12px}
+#friday.cameraScene #frame{width:100%;max-width:64cqh;aspect-ratio:1.5;margin:auto}
+#friday.cameraScene #frame.emptyFrame{display:grid;place-items:center;background:#efe4cc;color:#4b4437;font:italic 17px Georgia}
+#friday.cameraScene #frame.emptyFrame:after{content:none}
+#friday.cameraScene .subjects{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px auto;width:min(100%,420px)}
+#friday.cameraScene .subjects button{display:block;width:100%;max-width:none;min-width:0;min-height:44px;padding:4px;border:1px solid #bea984;border-radius:8px;font:600 14px Georgia;color:#23473d;background:#fffaf0}
+#friday.cameraScene .subjects button[aria-pressed=true]{background:#25473d;color:white;outline:1px solid #25473d;outline-offset:1px}
+#friday.cameraScene .miniPrint{display:block;width:100%;height:clamp(36px,8cqh,72px);margin-bottom:4px;border-radius:4px;background:center/cover}
+#friday.cameraScene #shutter{display:inline-flex;align-items:center;gap:8px;width:auto;margin:0;padding:6px 14px;min-height:44px}
+#friday.cameraScene #shutter .cameraArt{flex:none;display:block;width:38px;height:27px}
+@container(max-height:540px) and (min-width:570px){
+ #friday.cameraScene .viewfinder{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;width:min(100%,880px);align-items:center}
+ #friday.cameraScene #frame{grid-area:1/1/5/2}
+ #friday.cameraScene .viewfinder :is(small,h2,.subjects,.photoButtons){grid-column:2}
+ #friday.cameraScene .subjects{margin:6px auto 10px}
+ #friday.cameraScene .photoButtons button{min-width:0}
+ #friday.cameraScene #shutter .cameraArt{display:none}
+ #friday.charging .dockRow{width:73cqh}
+}
+
+/* Larger seats and readable ticket stubs. */
+#friday .seatPlan{width:min(100%,82cqh,560px);gap:8px}
+#friday .chair i{width:min(92%,9.5cqh,66px);min-width:min(92%,40px)}
+#friday .seatKey .littleStub{width:auto;min-width:96px;aspect-ratio:auto;padding:9px 16px 9px 20px;font-size:19px;letter-spacing:.04em}
+#friday .seatKey .littleStub::before,#friday .seatKey .littleStub::after{content:none}
+/* Picture buttons also carry their words. */
+#friday .wordy{display:block;margin-top:4px;font:600 15px Georgia,serif;color:#23473d;text-align:center;white-space:nowrap}
+#friday.reel .shareTreats{flex-wrap:wrap;justify-content:center;align-items:center}
+#friday.reel .shareTreats .wordy{flex-basis:100%}
+#friday .packed #pack{min-width:74px}
+#friday .giveBook .wordy{margin-top:8px}

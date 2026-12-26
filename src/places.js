@@ -66,15 +66,17 @@ function promptScene(place,tag,line,button,done,art='',who=''){
  card.querySelector('small').textContent=tag
  card.querySelector('p').textContent=line
  const b=$('continueWalk')
- if(art&&button!=='Start walking'){
-  const prop=card.querySelector('.keepsake')
-  b.className='objectAction'
-  b.setAttribute('aria-label',button)
-  b.append(...prop.childNodes)
-  if(!b.querySelector('.toned'))b.classList.add('toned')
-  prop.replaceChildren(b)
-  card.querySelector('.ends').innerHTML='<span class="fineprint">Tap the item to continue.</span>'
- }else b.textContent=button
+ // The item is shown large, and a labelled button is always present so a
+ // scene can be completed even when its artwork is slow or fails to draw.
+ const prop=card.querySelector('.keepsake')
+ b.textContent=button
+ if(!art)prop.remove()
+ else if(button!=='Start walking'){
+  prop.classList.add('handed')
+  prop.onclick=()=>b.click()
+  const sack=prop.querySelector('.sack')
+  if(sack)sack.style.cssText='display:block;width:100%;aspect-ratio:1;background:url(errands.png) 50% 100%/300% 200% no-repeat'
+ }
  b.onclick=done
  if(who&&innerWidth>850){
   const figure=actor(root,who,87,87,42,-1)

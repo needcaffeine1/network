@@ -10,6 +10,10 @@ export function gardenStory({intro,film,note,travel,end,places}){
  const live=places?.live??(Math.random()<.5?0:1)
  let dock=places?.dock??-1,shot=-1,labels=false,charged=false,print=''
  const walking=!!places?.walkTo
+ const back=walking?button('backGarden','Back to garden',true):''
+ function bindBack(){
+  if(walking)$('backGarden').onclick=()=>window.walkBridge.exit()
+ }
  const subjects=walking?[
   ['Rose arch','Looking back through the rose arch.','center','cover'],
   ['West bed','The west bed in bloom.','center','cover'],
@@ -25,8 +29,9 @@ export function gardenStory({intro,film,note,travel,end,places}){
    <h2>${review?'Look back at the charging table':'Which battery will you take?'}</h2>
    <p>${review?'Have another look at the lights.':'“Just take the one with the green light.”'}</p></div>
    <div class="dockRow">${charger(0,live===0)}${charger(1,live===1)}</div>
-   <div class="stationBottom"><p id="feedback" role="status"></p><div class="ends">
-   ${review?button('labels','Add symbols',true):''}${button('waitCharge',review?(print?'Back to the print':'Charge and try again'):'Wait, then take the battery')}</div></div>`,true)
+   <div class="stationBottom"><p id="feedback" role="status"></p><div class="ends">${back}
+   ${review?button('labels','Add symbols',true):''}${button('waitCharge',review?(print?'Back to the print':'Charge and try again'):'Take the battery')}</div></div>`,true)
+  bindBack()
   function paint(){
    document.querySelectorAll('.dock').forEach((el,i)=>{
     el.classList.toggle('picked',i===dock)
@@ -34,7 +39,7 @@ export function gardenStory({intro,film,note,travel,end,places}){
     el.setAttribute('aria-label',(i?'Right':'Left')+' charger'+(labels?(i===live?', lightning symbol':', cross symbol'):''))
     el.setAttribute('aria-pressed',String(i===dock))
    })
-   $('feedback').textContent=dock<0?'Tap a charger.':(dock?'Right':'Left')+' charger selected.'
+   $('feedback').textContent=dock<0?'Choose a charger to continue.':(dock?'Right':'Left')+' charger selected.'
    if(review){
     $('labels').textContent=labels?'Hide symbols':'Add symbols'
     $('labels').setAttribute('aria-pressed',String(labels))
@@ -59,14 +64,16 @@ export function gardenStory({intro,film,note,travel,end,places}){
   paint()
  }
  function compose(){
-  film.show('cameraScene',view+`<div class="viewfinder"><small>AZAHAR　·　THROUGH THE LENS</small><h2>Pick a view, then tap the camera.</h2>
+  film.show('cameraScene',view+`<div class="viewfinder"><small>AZAHAR　·　THROUGH THE LENS</small><h2>Choose a view, then take a photo.</h2>
    <div class="print toned" role="img" id="frame"></div>
-   <div class="subjects">${subjects.map(([t],i)=>`<button id="subject${i}" aria-label="${t}"><span class="miniPrint toned"></span></button>`).join('')}</div>
-   <button id="shutter" aria-label="Take the photo"><span class="cameraArt toned"></span></button></div>`,true)
+   <div class="subjects">${subjects.map(([t],i)=>`<button id="subject${i}" aria-label="${t}"><span class="miniPrint toned"></span><span>${t}</span></button>`).join('')}</div>
+   <div class="photoButtons">${back}<button id="shutter" class="solid"><span class="cameraArt toned" aria-hidden="true"></span>Take photo</button></div></div>`,true)
+  bindBack()
   const pictures=walking&&window.walkBridge.photos
   if(pictures)document.querySelector('.gardenView').style.background='url('+pictures[0]+') center/cover'
   function select(i){
    shot=i
+   $('frame').textContent=''
    $('frame').classList.remove('emptyFrame');$('shutter').disabled=false
    const [name,,position,size]=subjects[i]
    if(pictures)$('frame').style.backgroundImage='url('+pictures[i]+')'
@@ -86,6 +93,7 @@ export function gardenStory({intro,film,note,travel,end,places}){
   else{
    $('frame').style.backgroundImage='none'
    $('frame').classList.add('emptyFrame')
+   $('frame').textContent='Choose a view below'
    $('frame').setAttribute('aria-label','Choose a photograph')
    $('shutter').disabled=true
   }

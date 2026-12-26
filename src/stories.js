@@ -16,6 +16,9 @@ export function episodes(context){
  }
  function end(i,heading,content,more=[]){
   const conclude=()=>afterFilm(i,heading,content,more)
+  if(i===2)return film.doubleBill(()=>note('filmNight','AFTER THE SECOND FILM','“Same seats next Friday?”',
+   tickets(places?.issued||[])+ '<p>Luna slips the two tickets into her bag. “I’m glad we got to sit together this time.”</p>',
+   [['Read Luna’s letter',conclude]]))
   if(i===4||!places?.walkTo)return conclude()
   note('filmNight','SEVEN O’CLOCK · THE SQUARE',heading,content,[['Watch with Luna',()=>film.doubleBill(conclude)]])
  }
@@ -127,7 +130,7 @@ function cinema({intro,film,note,travel,end,places}){
    const i=Number(b.dataset.seatIndex)
    if(!issued.includes(i)){$('seatCheck').textContent='“Someone’s sitting here.”';return}
    seated.add(i);b.setAttribute('aria-pressed','true')
-   if(seated.size===2)return finish()
+   if(seated.size===2){if(places)places.issued=issued.slice();return finish()}
    $('seatCheck').textContent='One seat left to find.'
   })
  }

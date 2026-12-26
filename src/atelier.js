@@ -19,6 +19,10 @@ export async function loadArt(){
  }))
  const tile=(key,s,x,y,w,h)=>make(key,w,h,c=>c.drawImage(s,x,y,w,h,0,0,w,h),s===park?.907:s===street?.9:.45)
  const cast=new Image()
+ const charger=new Image()
+ charger.src='places/props.png'
+ await charger.decode()
+ tile('charger',charger,512,512,512,512)
  cast.src='places/cast.png'
  await cast.decode()
  for(let i=0;i<8;i++)tile('resident'+i,cast,i%4*384,i<4?0:512,384,512)
@@ -217,6 +221,7 @@ function buildSet(withPeople){
  stand('postbox',-4.85,-.02,11.98,.735,1.52,.85,.16,.84)
  stand('postbox',9.88,.01,-6.14,.71,1.48,.35,0,.84)
  stand('projector',6.77,0,4.08,.94,1.67,-.47)
+ for(const dx of [-.33,.33])add('charger',-6.14+dx,.985,.25,.55,.55,0)
  stand('watering',-5.25,.01,.17,.77,.72,-1.14)
  stand('watering',-7.56,.01,-.29,.75,.7,.43)
  add('screen',5,1.02,1.105,4.37,2.56)
