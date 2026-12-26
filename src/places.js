@@ -66,22 +66,50 @@ function promptScene(place,tag,line,button,done,art='',who=''){
  card.querySelector('small').textContent=tag
  card.querySelector('p').textContent=line
  const b=$('continueWalk')
- b.textContent=button
+ if(art&&button!=='Start walking'){
+  const prop=card.querySelector('.keepsake')
+  b.className='objectAction'
+  b.setAttribute('aria-label',button)
+  b.append(...prop.childNodes)
+  if(!b.querySelector('.toned'))b.classList.add('toned')
+  prop.replaceChildren(b)
+  card.querySelector('.ends').innerHTML='<span class="fineprint">Tap the item to continue.</span>'
+ }else b.textContent=button
  b.onclick=done
  if(who&&innerWidth>850){
   const figure=actor(root,who,87,87,42,-1)
   if(who==='luna')figure.walk(83,86,730)
  }
 }
+function issuedTickets(pair=places.issued){
+ return '<span class="issuedPair">'+(pair||[]).map(n=>'<span class="littleStub">FRI · 7 PM　'+'ABC'[Math.floor(n/6)]+(n%6+1)+'</span>').join('')+'</span>'
+}
+const interiors={
+
+ 'Café':['cafe','The café terrace','“Just in time. I’m closing up for the film in a minute.”','Go to the counter',[58,36,34,24]],
+ Bookshop:['books','The second-hand bookshop','“Something for Étoile? Try the shelf beside the ladder.”','Browse the shelf',[22,23,32,41]],
+ Desk:['books','By the window','“Take your time. There’s a box of pencils on the desk.”','Sit by the window',[59,45,32,29]],
+ 'Box office':['theatre','The ticket window','“Two for tonight? The green seats are still available.”','Speak to the clerk',[5,29,21,46]]
+}
+function enterRoom(to,arrive){
+ const [id,title,line,action,[x,y,w,h]]=interiors[to]
+ film.show('insidePlace',`<article class="roomSpread"><div class="roomArt toned"><img src="places/${id}.webp" alt="${title}"><button class="hit" aria-label="${action}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></button></div><div class="roomText"><small>AZAHAR　·　FRIDAY</small><h2>${title}</h2><p>${line}</p><button class="solid">${action}</button></div></article>`)
+ const art=$('friday').querySelector('.roomArt')
+
+ if(id==='cafe')scenery(art,3)
+ $('friday').querySelectorAll('.roomSpread button').forEach(b=>b.onclick=arrive)
+}
 function insideWalk(to,arrive){
  body.dataset.place=({'Clock tower':'house',Bookshop:'books',Desk:'books',Garden:'garden',Florist:'florist','Café':'cafe',Shopfront:'cafe',Square:'square'}[to]||'theatre')
+ if(to==='Florist')return arrive()
+ if(interiors[to])return enterRoom(to,arrive)
  switch(to){
  case 'Square':
-  return promptScene('plaza','GOOSE FOUNTAIN','“There you are! Did you get our tickets?”','Hand Luna a ticket',arrive,'<span class="littleStub">ADMIT TWO</span>','luna')
+  return promptScene('plaza','GOOSE FOUNTAIN','“There you are! Did you get our tickets?”','Hand Luna a ticket',()=>{places.shared=true;arrive()},issuedTickets(),'luna')
  case 'Gate':
-  return promptScene('screenDay','AT THE GATE','“Good evening. May I see your tickets?”','Show both tickets',arrive,'<span class="littleStub">ADMIT TWO</span>','usher')
+  return promptScene('screenDay','AT THE GATE','“Good evening. May I see your tickets?”',places.shared?'Show our tickets':'Show both tickets',arrive,issuedTickets(),'usher')
  case 'Shopfront':
-  places.parcel={art:'<i class="prop sack"></i>',label:'Two jellies and a juice'}
+  places.parcel??={art:'<i class="prop sack"></i>',label:'Two jellies and a juice'}
   return promptScene('terrace','AT THE COUNTER','“Here you go. I put both jellies in the same bag.”','Take the bag outside',arrive,places.parcel.art)
  case 'Clock tower':
   return promptScene('tower','AT ÉTOILE’S DOOR','Étoile opens the door. A ribbon is peeking out of your book.','Show her the bookmark',arrive,places.parcel?.art||'')
@@ -98,12 +126,12 @@ function visitWalk(i){
 }
 function beginWalk(i,where,object,request,destination,arrive){
  if(i===1)places.parcel={art:object,label:'Luna’s camera'}
- promptScene('plaza','ABCDE'[i]+' · '+where,request.split('<br>')[0],'Start walking',()=>travel('Square',destination,arrive),object)
+ promptScene('plaza','ABCDE'[i]+' · FROM LUNA · '+where,request.split('<br>')[0],'Start walking',()=>travel('Square',destination,arrive),object)
 }
 
 function browse(i){
  const old=trip.view
- story=-1;step=null;places.parcel=null;places.issued=null;film.reset();keep(false);trip.setView(...old)
+ story=-1;step=null;places.parcel=null;places.issued=null;places.shared=false;film.reset();keep(false);trip.setView(...old)
  if(bridge){
   page=i;body.dataset.place=pages[i][0]
   $('spread').hidden=true
@@ -190,11 +218,11 @@ function showPage(i){
  if(!reduce())$('framePage').animate([{opacity:.6,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:280})
  window.scrollTo(0,0)
 }
-function bouquets(){
+function bouquets(target=$scene){
  for(let i=0;i<4;i++){
   const canvas=document.createElement('canvas');canvas.width=420;canvas.height=550;canvas.className='counterPosy'
   canvas.style.left=(39.9+i*9.7)+'%'
-  paintPosy(canvas,{index:i,dye:(film.guest?[1,2,3,0]:[0,3,2,1])[i]},0,[1,0]);$scene.append(canvas)
+  paintPosy(canvas,{index:i,dye:(film.guest?[1,2,3,0]:[0,3,2,1])[i]},0,[1,0]);target.append(canvas)
  }
 }
 function docks(){
@@ -275,7 +303,7 @@ function travel(from,to,arrive,landed=false){
  'Florist':story===1?[1,'THE DOORWAY','“Stand just inside the door. You can see the fountain from here.”','Frame the photo',[3,36,33,51]]:[1,'THE SHOP','“I’ve left all four on the counter. Turn them over to find your name.”','Check the bouquets',[36,39,44,38]],
  'Box office':[5,'TICKET WINDOW','“Two seats together, if you have them.”','Choose seats',[4,29,18,47]],
  'Square':[0,'THE BENCH','Luna is waiting on the bench to the right of the fountain.','Hand Luna a ticket',[59,55,23,28]],
- 'Cinema':[5,'THE AISLE',['','Luna is waiting in the back row.','Your tickets say '+(places.issued||[]).map(n=>'ABC'[Math.floor(n/6)]+(n%6+1)).join(' and ')+'. Find both numbers on the chairs.','Luna has saved you a seat.'][story],['','Give Luna the photo','Check our tickets','Share the bag with Luna'][story],story===2?[22,50,62,44]:[76,54,15,37]],
+ 'Cinema':[5,'THE AISLE',['','Luna is waiting in the back row.','Your tickets say '+(pair||[]).map(n=>'ABC'[Math.floor(n/6)]+(n%6+1)).join(' and ')+'. Find both numbers on the chairs.','Luna has saved you a seat.'][story],['','Give Luna the photo','Check our tickets','Share the bag with Luna'][story],story===2?[22,50,62,44]:[76,54,15,37]],
  'Bags':[5,'MIDDLE ROW',film.bagNote,'Inspect the bags',[25,60,50,21]],
  'Café':[3,'THE TERRACE','“What would you like?” The barista sets an empty paper bag beside the jars.','Choose the sweets',[60,33,31,23]],
  'Shopfront':[3,'THE EAST LANE','“Here you go. I put both jellies in the same bag.” The lane past the terrace leads to the cinema.','Take the bag outside',[57,32,23,25]],
@@ -305,7 +333,7 @@ function begin(i,mode=false){
  const chosenView=trip.view
  film.reset();keep(false);trip.setView(...chosenView)
  story=i;shortcut=mode;step=null
- places.parcel=null;places.issued=null;places.dock=-1
+ places.parcel=null;places.issued=null;places.shared=false;places.dock=-1
  places.meet=next=>{
    stopAt(0,'LUNA’S BENCH','“There you are! Let’s go before the lights go down.”','Walk together',next,[57,54,23,30],null,'Together')
    actor($scene,'brume',55,84,30)
@@ -348,8 +376,9 @@ document.addEventListener('keydown',e=>{
 })
 if(bridge){
  places.walkTo=travel
+ bridge.inventory=()=>({parcel:places.parcel,shared:places.shared,tickets:places.issued?issuedTickets(places.shared?places.issued.slice(0,1):places.issued):null})
  $('spread').hidden=true
  $('leaveRoom').onclick=bridge.exit
  $('returnPage').onclick=()=>{browse(0);bridge.home()}
- Object.assign(bridge,{opening:film.delivery,visit:browse,start:begin,trip,playing:()=>!!step||film.busy,locked:()=>$scene.classList.contains('busyCast')&&!$('spread').hidden})
+ Object.assign(bridge,{isGuest:()=>film.guest,signClue:()=>film.signNote,flowerClue:()=>film.flowerNote,bagClue:()=>film.bagNote,opening:film.delivery,visit:browse,start:begin,trip,playing:()=>!!step||film.busy,locked:()=>$scene.classList.contains('busyCast')&&!$('spread').hidden})
 }else showPage(Math.max(0,pages.findIndex(p=>p[0]===location.hash.slice(1))))

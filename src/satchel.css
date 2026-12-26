@@ -1,0 +1,63 @@
+#walkPad #bagBtn,#walkPad #noteBtn{display:flex;align-items:center;justify-content:center;gap:8px}
+#walkPad #bagBtn:before,.bagPainting{content:"";display:block;background:url(places/props.png) 100% 0/300% 200% no-repeat;width:34px;aspect-ratio:1}
+#walkPad #noteBtn:before{content:"";width:30px;aspect-ratio:412/288;background:url(keepsakes.png) 4.35% 86.45%/372.82% auto no-repeat;rotate:-7deg}
+#satchelView{width:min(510px,94vw);max-height:90dvh;padding:clamp(16px,4vw,32px);background:#fff9e9;color:#25493c;border:1px solid #af9062;outline:1px solid #cdb487;outline-offset:-8px;box-shadow:0 16px 48px #41250945;border-radius:6px;font:17px/1.45 Georgia,serif;overflow:auto}
+#satchelView::backdrop{background:#30281763}
+#satchelView header{display:flex;align-items:center;gap:16px;padding-bottom:14px;border-bottom:1px solid #cdb487}
+#satchelView .bagPainting{width:22%;rotate:-6deg}
+#satchelView h2{font:clamp(25px,4vw,34px)/1.2 Georgia;margin:4px 0}
+#satchelView small{font:bold 11px Georgia;letter-spacing:.13em;color:#963e26}
+#satchelView button{font:inherit;color:inherit;border:none;background:transparent;cursor:pointer}
+#satchelView form button{position:absolute;right:12px;top:12px;font-size:26px;width:40px;height:40px}
+#bagShelf:not([hidden]){display:flex;justify-content:space-evenly;align-items:flex-start;padding:20px 0 8px}
+#bagShelf button{width:49%;padding:4px}
+.bagObject{display:grid;align-items:center;width:100%;height:clamp(114px,21vh,189px);margin-bottom:12px;transform:rotate(-5deg)}
+#bagShelf button+button .bagObject{transform:rotate(5deg)}
+#bagShelf button:hover .bagObject,#bagShelf button:focus-visible .bagObject{translate:0 -5px}
+#satchelView :is(.bagObject,.bagPainting,#largeItem){filter:url(#bagInk) drop-shadow(2px 4px 2px #51270524)}
+#satchelView :is(.bagObject,#largeItem)>*{width:100%;max-width:19vh;margin:auto}
+#satchelView #largeItem>*{max-width:min(34vh,280px)}
+#satchelView .snapshot{padding:6px}
+#satchelView .snapshot figcaption{display:none}
+#study{padding:18px 0 4px;text-align:center}
+#itemNote{white-space:pre-line}
+#satchelView #putBack{background:#21483c;color:#fffcf1;border-radius:30px;padding:10px 22px}
+#satchelView .receipt{display:flex;align-items:center;justify-content:center}
+#satchelView .issuedPair{display:block}
+#satchelView .issuedPair .littleStub+span{margin-top:-8%;transform:rotate(7deg)}
+#satchelView .littleStub,#friday .issuedPair .littleStub,#friday .seatKey .littleStub{background:linear-gradient(100deg,#f7dfb5,#fff3cf 56%,#f5dbac);outline:3px double #a55d37;outline-offset:-5px;border:1px solid #a97749;box-shadow:1px 3px 3px #743b1b25;mask:radial-gradient(circle at left center,transparent 5px,#000 6px) left/51% 100% no-repeat,radial-gradient(circle at right center,transparent 5px,#000 6px) right/51% 100% no-repeat}
+#satchelView .littleStub{font:bold clamp(12px,2vw,17px) Georgia;min-height:55px;padding:8px}
+#friday .pencils button span{border-radius:2px 3px 5px 3px;box-shadow:inset 1px 0 #ffedc887,1px 3px 3px #73362033;background:repeating-linear-gradient(86deg,transparent 0 2px,#fff2ce24 3px,transparent 4px 6px),linear-gradient(90deg,#44281240 15%,transparent 17% 62%,#fff6dd75 65% 79%,#49311838 82%),var(--lead)}
+#friday .pencils button:nth-child(3n+1) span{rotate:-2deg}
+#friday .pencils button:nth-child(3n) span{rotate:2deg}
+#friday .pencils button span:after{content:"";position:absolute;bottom:10%;left:15%;width:70%;height:6%;border-block:2px solid #f5d598}
+@media(max-width:600px){#walkPad #bagBtn:before,#walkPad #noteBtn:before{width:24px}#satchelView small{font-size:9px}#satchelView header{gap:10px}}
+#satchelView header{height:auto;padding:0 32px 14px 0;justify-content:flex-start}
+#satchelView #bagShelf button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;white-space:normal;text-align:center;font-size:clamp(14px,3vw,17px);line-height:1.35}
+#satchelView .bagObject{width:100%;grid-template-columns:minmax(0,1fr)}
+#satchelView #largeItem>.folded{max-width:min(23vh,198px)}
+#satchelView #largeItem .bookMark{max-width:36%}
+#satchelView button:focus-visible{outline:2px dashed #875a37;outline-offset:2px}
+#satchelView form button{display:grid;place-items:center;padding:0}
+
+/* A light fibre wash over the paper only, leaving the seat ink and puzzle colours intact. */
+:is(#satchelView,#friday,#ticketBox) :is(.littleStub,.stub),#friday .pencils button span{position:relative;isolation:isolate}
+:is(#satchelView,#friday,#ticketBox) :is(.littleStub,.stub)::before{
+ content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+ background:linear-gradient(100deg,#fff5cc88,transparent 40%,#a25f2d21),url('square.png') 48% 90%/890% auto;
+ mix-blend-mode:multiply;opacity:.32;filter:sepia(.8)
+}
+:is(#satchelView,#friday) .issuedPair .littleStub{letter-spacing:.035em;rotate:-2deg}
+:is(#satchelView,#friday) .issuedPair .littleStub::after{
+ content:"";position:absolute;top:10%;bottom:10%;right:13%;border-right:1px dashed #ac774d;pointer-events:none
+}
+#friday .pencils button span:before{
+ background:linear-gradient(90deg,#53361d48,transparent 43%,#fff7d34d 63%,#512d192f),
+ linear-gradient(var(--lead) 30%,#734b33 31%,#f5d19c 35%,#e7bc82 95%,#785634);
+ clip-path:polygon(48% 0,55% 1%,100% 100%,74% 93%,56% 100%,34% 94%,0 100%);
+}
+#friday .pencils button span:after{
+ inset:0 0 9%;height:auto;width:auto;pointer-events:none;border:0;
+ background:url(square.png) 45% 82%/auto 1200%;
+ mix-blend-mode:multiply;opacity:.29;filter:sepia(1);border-bottom:3px double #9e622b;
+}

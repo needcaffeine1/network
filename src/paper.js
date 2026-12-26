@@ -1,3 +1,5 @@
+import {paintPosy} from './posy-art.js'
+import {counter,arrangements} from './florist.js'
 import {paintedSet,villagers} from './atelier.js'
 // Each flat has a physical width and a place on the set. The same art is
 // sampled by the GL renderer and by its software fallback.
@@ -209,8 +211,24 @@ export function flats(p,time,people,castTime=time,inked=false){
  add(sheet('sea',880,160,0,sea),5,1,1.205,4.4,.73)
  add(sheet('stage',960,600,0,stage),5,.59,1.32,4.67,3.23)
  }
+ if(inked)add(sheet('box-office',512,116,0,()=>bookSign('Box office','#346251')),2.41,1.53,5.455,1,.23,0)
+ if(inked&&p[2]>5.05)add(sheet('rose-gate',512,116,0,()=>bookSign('Rose Garden','#486651')),-6.14,2.91,5.16,1.86,.42)
  add(sheet('cafe',512,116,0,()=>bookSign('Café','#346251')),-15.73,3.29,-5.23,2.78,.63)
  add(sheet('book-sign',512,116,0,()=>bookSign('Bookshop','#884431')),16.03,3.26,-5.92,3.2,.73)
+ if(p.free){
+  if(p.showFlowers&&p[2]<1&&p[0]>-8&&p[0]<1){
+   for(const item of arrangements(p.guestFlowers)){
+    const art=sheet('posy-'+item.index+'-'+item.dye,420,550,0,()=>paintPosy(c.canvas,item,0,[1,0]))
+    add(art,item.x,counter.y,counter.z,counter.w,counter.h)
+   }
+  }
+  // A second, eye-level plaque remains visible beneath the awning at close range.
+  for(const [label,x,z,colour] of [['Café',-15.73,-5.43,'#346251'],['Bookshop',16.03,-6.23,'#884431'],['Étoile',10.76,-6.61,'#456471']]){
+   add(sheet('door-'+label,512,116,0,()=>bookSign(label,colour)),x,1.59,z+.212,.78,.177)
+  }
+  add(sheet('house-sign',512,116,0,()=>bookSign('Étoile','#456471')),10.76,3.13,-6.29,2.26,.51)
+  add(sheet('cinema-sign',512,116,0,()=>bookSign('Cinema','#884431')),5,3.69,1.12,2.27,.515)
+ }
  if(inked)list.unshift(...paintedSet(people,p.garden))
  if(people===2)return list
  function actor(id,x,z,h,flip=false,y=.02,phase=0){

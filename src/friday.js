@@ -1,21 +1,22 @@
+import {postcard} from './postcards.js'
 import {flowers} from './posy.js'
-import {firstName,firstDetail,guestClue,guestDetail} from './posy-text.js'
+import {firstName,firstDetail,pickup,guestClue,guestDetail} from './posy-text.js'
 import {color,matrix} from './vision.js'
 import {bag,envelope,picture} from './friday-art.js'
 const $=id=>document.getElementById(id)
-const bagNote='I left my red bag in the middle row. Sit next to it.'
+const bagNote='I saved you a seat in the middle row. My bag is the green one.'
 const note='Meet me at Goose Fountain on Friday at seven. '+bagNote
-const extra=['Take the left path with the crescent moon.',guestDetail,'Look for the dog patch.','Stay for a second short film.']
-const base=['Follow the red arrow.',guestClue,'Sit next to the red bag in the middle row.','The film starts at seven on Friday.']
+const extra=['Look for the little crescent moon.',guestDetail,'There’s a little bird stitched on the front.','Stay for a second short film.']
+const base=['Follow the red arrow at the fountain.',guestClue,'My green bag is in the middle row.','The film starts at seven on Friday.']
 const titles=['Fountain','Florist','Seats','Ticket']
 const types=['Protan','Deutan','Tritan']
-const ticket=(id='mine')=>`<div class="stub" data-ticket="${id}"><div><small>OPEN-AIR CINEMA</small><b>Goose Fountain</b><span>FRI &nbsp; · &nbsp; 7 PM &nbsp; · &nbsp; ADMIT ONE</span></div><div class="punch" aria-label="Two films"><i>2</i></div></div>`
+const ticket=(id='mine')=>`<div class="stub" data-ticket="${id}"><div><small>OPEN-AIR CINEMA</small><b>Goose Fountain</b><span>FRI &nbsp; · &nbsp; 7 PM &nbsp; · &nbsp; ADMIT ONE</span></div><div class="punch" aria-label="Ticket punch"><i>2</i></div></div>`
 const action=(id,text,secondary=false)=>`<button id="${id}" class="${secondary?'bare':'solid'}">${text}</button>`
 const stamp='<svg class="stamp" viewBox="0 0 32 32"><use href="#sprig"/></svg>'
 const paper=(tag,title,body,buttons)=>`<article class="letterCard">${stamp}<small>${tag}</small><h2>${title}</h2>${body}<div class="ends">${buttons}</div></article>`
 const caption=text=>`<div class="lineBox" role="status">${text}</div>`
 const label=v=>v[1]?types[v[0]]+' · '+v[1]:'Original'
-const row=()=>`<div class="seats">${['sparrow','dog','clover'].map((mark,i)=>`<button aria-label="${['Left','Middle','Right'][i]} seat, ${mark} patch" id="bag${i}">${bag(i)}</button>`).join('')}</div>`
+const row=()=>`<div class="seats">${[0,1,2].map(i=>`<button aria-label="${['Left','Middle','Right'][i]} bag" id="bag${i}">${bag(i)}</button>`).join('')}</div>`
 const photo=(content='')=>`<div class="cinemaPage toned">${content}</div>`
 export function screening({trip,places,stop,still,keep,walk,depart,visit,restart,map,garden,begin}){
  const root=$('friday'),body=document.body
@@ -74,20 +75,20 @@ export function screening({trip,places,stop,still,keep,walk,depart,visit,restart
   show('delivery',`<div class="deliveryText"><small>FRIDAY AFTERNOON &nbsp; · &nbsp; THE SQUARE</small>
    <h2>“A letter for you!”</h2><p>The film starts at seven. How will you spend the afternoon?</p>
    <div class="storyChoices">${['The invitation','One last photo','Two seats together','Something sweet','A little bookmark'].map((title,i)=>
-    `<button id="${['letterPath','cameraPath','boxPath','cafePath','booksPath'][i]}"><i aria-hidden="true" class="${['folded','cameraArt','prop booth','prop sack','prop moonbook'][i]}"></i><span><small>${'ABCDE'[i]} &nbsp; / &nbsp; ${['FOUNTAIN','GARDEN','CINEMA','CAFÉ','BOOKSHOP'][i]}</small>${title}</span></button>`).join('')}</div></div>
+    `<button id="${['letterPath','cameraPath','boxPath','cafePath','booksPath'][i]}"><i aria-hidden="true" class="toned ${['folded','cameraArt','prop booth','prop sack','prop moonbook'][i]}"></i><span><small>${'ABCDE'[i]} &nbsp; / &nbsp; ${['FOUNTAIN','GARDEN','CINEMA','CAFÉ','BOOKSHOP'][i]}</small>${title}</span></button>`).join('')}</div></div>
    <button id="receive" aria-label="Take the letter from the postman"><span class="carrier"></span>${envelope}</button>`)
   ;['boxPath','cafePath','booksPath'].forEach((id,i)=>on(id,()=>begin(i+2)))
   on('letterPath',()=>$('receive').click())
   on('cameraPath',garden)
   on('receive',()=>{
    keep(false)
-   show('readingNote','<div class="villageSquare toned"></div>'+paper('AZAHAR　·　A LETTER FROM THE FLORIST','Dear '+firstName+',',`<p>${trip.clue}</p><p>${firstDetail}</p><p class="sign">Luna</p>`,action('goShop','Start walking')))
+   show('readingNote','<div class="villageSquare toned"></div>'+paper('AZAHAR　·　A LETTER FROM LUNA','Dear '+firstName+',',`<p>${trip.clue}</p><p>${firstDetail}</p><p class="sign">Luna</p>`,action('goShop','Start walking')))
    on('goShop',()=>{close();walk()})
   })
  }
  function shop(){
   const guest=memory===1
-  shopView=flowers({show,guest,clue:lines[1],still,view:()=>trip.view,take:()=>{
+  shopView=flowers({show,guest,selection:window.walkBridge?.selection??-1,clue:lines[1],still,view:()=>trip.view,take:()=>{
    shopView=null
    if(!guest)receivedView=trip.view
    const letter=guest?'Dear Étoile,':'Movie night, Brume?'
@@ -96,7 +97,7 @@ export function screening({trip,places,stop,still,keep,walk,depart,visit,restart
     <p id="inviteLine"></p>
     <button class="tucked" id="getStub" aria-label="Take the ticket">${ticket()}</button>
     <p id="stubHelp" class="fineprint">Take the ticket tucked inside.</p>`,''))
-   $('inviteLine').textContent=guest?lines[2]+' '+lines[3]:'Meet me by Goose Fountain at seven.\nI’ll be there early. '+bagNote
+   $('inviteLine').textContent=guest?lines[2]+' '+lines[3]:'Meet me at the open-air cinema at seven.\nI’ll be there early. '+bagNote
    on('getStub',()=>{
     keep(true)
     $('getStub').replaceWith($('getStub').firstElementChild)
@@ -111,41 +112,29 @@ export function screening({trip,places,stop,still,keep,walk,depart,visit,restart
  function seats(){
   const guest=memory===2
   const clue=guest?lines[2]:bagNote
-  show('bags',photo()+`<div class="seekBag"><small>${guest?'ÉTOILE’S LETTER':'OPEN-AIR CINEMA · MIDDLE ROW'}</small><h2 id="bagLine"></h2><span id="whisper" role="status">Choose a bag.</span></div>`+row()+`<button id="helpBag" class="bare">Look around</button>`,true)
+  show('bags',photo()+`<div class="seekBag"><small>${guest?'ÉTOILE’S LETTER':'OPEN-AIR CINEMA · MIDDLE ROW'}</small><h2 id="bagLine"></h2><span id="whisper" role="status">Touch a bag to check it.</span></div>`+row(),true)
   $('bagLine').textContent=clue
-  function wave(){
-   $('whisper').textContent='“Over here! Look for the dog patch.”'
-   if(!$('bag1').classList.contains('wave')){
-    $('bag1').classList.add('wave')
-    $('bag1').insertAdjacentHTML('afterbegin','<span class="callout">Over here!</span>')
-   }
-   $('helpBag').textContent='Sit with Luna'
-   on('helpBag',sit)
-  }
   function sit(){
    if(guest){finish();return}
    show('reel',photo()+caption('“You made it! It’s about to start.”')+action('watch','Watch the film'))
    on('watch',()=>movie(false))
   }
-  on('helpBag',wave)
   for(let i=0;i<3;i++)on('bag'+i,()=>{
-   if(i===1){sit();return}
-   clearTimeout(timer)
-   $('whisper').textContent=i?'“The one with the clover is mine.”':'“The sparrow bag is mine.”'
-   later(wave,1400)
+   if(i===0){sit();return}
+   $('whisper').textContent=guest?'“That one belongs to someone else. Look for the little bird.”':'“That’s mine. Luna’s bag has a little bird on the front.”'
+   $('bag'+i).classList.add('inspected')
   })
-  later(wave,14000)
  }
- function movie(second){
+ function movie(second,done){
   show('reel',photo(picture(second))+caption(second?'A Shower of Stars':'Sailing with the Moon')+action('skip',still()?'Next scene':'Skip to the end',true))
-  const end=()=>second?handover():credits()
+  const end=()=>done?(second?done():movie(true,done)):second?handover():credits()
   on('skip',end)
   if(!still())later(end,6300)
  }
  function credits(){
   show('reel',photo('<div class="theEnd">Fin</div>')+'<div class="leaving toned"><i></i><i></i></div>'+caption('The lights come on. A few people stay in their seats.')+`<div class="choices">${action('leave','Stand up')}${action('stay','Look around')}</div>`)
-  on('leave',()=>surprise('“Leaving already? There’s one more film.”'))
-  on('stay',()=>surprise('“They’re waiting for the next film. Can I see your ticket?”'))
+  on('leave',()=>surprise('“Leaving already? Have another look at your ticket.”'))
+  on('stay',()=>surprise('“Can I see your ticket?”'))
  }
  function surprise(quote){
   show('findTicket',photo()+`<div class="seekBag"><small>LUNA</small><h2>${quote}</h2><span>Take the ticket out of your pocket.</span></div><button id="unfold" aria-label="Unfold your ticket">${ticket('received')}</button>`)
@@ -166,14 +155,17 @@ export function screening({trip,places,stop,still,keep,walk,depart,visit,restart
   on('second',()=>{trip.setView(...receivedView);movie(true)})
  }
  function handover(){
-  show('handOver',photo()+paper('AFTER THE SECOND FILM','“Will you invite Étoile next Friday?”','<p>Luna hands you a pencil and a sheet of paper.<br>It’ll be Étoile’s first time in the square.</p>',action('inviteFriend','Write a letter')))
+  show('handOver',photo()+paper('SATURDAY MORNING · A LETTER FROM LUNA','Dear Brume,',
+   '<p>I just read my note again. “The green bag.” I could’ve told you about the little bird stitched on it.</p><p>The roses are out. Could you take a photo for me before next Friday’s film?</p><p class="sign">Luna</p><p class="fineprint">P.S. Étoile’s coming for the first time. If you’d like to invite her, you can write the directions and follow them through her eyes.</p>',
+   action('inviteFriend','Write to Étoile &amp; walk as her',true)+action('nextB','B · Continue as Brume')))
   on('inviteFriend',compose)
+  on('nextB',garden)
  }
  function compose(){
   show('write',photo()+paper('NEXT FRIDAY · INVITATION','Dear Étoile,',`
    <p>Edit the directions or add a clue to each line.</p>
    ${titles.map((s,i)=>`<label class="writeRow"><b>${s}</b><textarea rows="2" maxlength="130" id="note${i}" aria-label="${s} directions"></textarea><button type="button" id="add${i}">Add clue</button></label>`).join('')}
-   <p class="fineprint">Your letter stays in this story.</p>`,action('send','Seal the envelope')))
+   <p class="fineprint">Your letter stays in this story.</p>`,action('backChoice','Back',true)+action('send','Seal the envelope')))
   lines.forEach((s,i)=>{
    const field=$('note'+i)
    field.value=s
@@ -190,20 +182,20 @@ export function screening({trip,places,stop,still,keep,walk,depart,visit,restart
     field.oninput()
    })
   })
+  on('backChoice',handover)
   on('send',()=>{
    lines=lines.map((v,i)=>v.trim()||base[i]);message=lines.join(' ')
    guestView=receivedView[0]===2?[1,100]:[2,95]
-   trip.setView(...guestView)
-   show('sent',photo()+paper('ÉTOILE’S VIEW · '+label(guestView),'Étoile opens your letter.',`<p id="copy"></p>`,action('redo','Edit',true)+action('receiveAgain','Follow your directions')))
+   show('sent',photo()+paper('ÉTOILE’S WALK · '+label(guestView),'Étoile opens your letter.',`<p id="copy"></p>`,action('redo','Edit',true)+action('receiveAgain','Walk as Étoile')))
    $('copy').textContent=message
-   on('redo',()=>{trip.setView(...receivedView);compose()});on('receiveAgain',()=>{memory=-1;nextMemory()})
+   on('redo',()=>{trip.setView(...receivedView);compose()});on('receiveAgain',()=>{trip.setView(...guestView);memory=-1;nextMemory()})
   })
  }
  function nextMemory(){
   close();memory++;trip.cancel()
   body.classList.add('guest')
   if(memory===0){
-   trip.useLetter(lines[0]);keep(false);visit(0)
+   trip.useLetter(lines[0]+' '+lines[1]);keep(false);visit(0)
   }else if(memory===1){
    trip.useLetter(lines[0]+' '+lines[1]);keep(false);shop()
   }else{
@@ -212,12 +204,13 @@ export function screening({trip,places,stop,still,keep,walk,depart,visit,restart
  }
  function finish(){
   memory=3;body.classList.remove('guest')
-  show('finish',photo()+paper('NEXT FRIDAY · A NOTE FROM ÉTOILE','“I found our seats!”',`<p id="lastNote"></p>${ticket()}<p id="lastLine"></p>`,action('editAgain','Rewrite',true)+action('backMap',places?'Village':'Map',true)+action('again','Start over',true)+action('nextB','B · One last photo')))
+  if(trip.view[0]===guestView[0]&&trip.view[1]===guestView[1])trip.setView(...receivedView)
+  show('finish',photo()+paper('NEXT FRIDAY · A NOTE FROM LUNA','“Étoile found us!”',postcard(0)+`<p id="lastNote"></p>${ticket()}<p id="lastLine"></p>`,action('editAgain','Rewrite',true)+action('backMap',places?'Village':'Map',true)+action('again','Start over',true)+action('nextB','B · One last photo')))
   $('lastNote').textContent='You wrote, “'+lines[2]+'”'
   $('lastLine').textContent=lines[3]
   on('editAgain',()=>{memory=-1;trip.setView(...receivedView);compose()});on('again',restart);on('backMap',map);on('nextB',garden)
  }
  return {get busy(){return !!stage},get guest(){return memory>=0},get visiting(){return memory===0},
-  get bagNote(){return memory>=0?lines[2]:bagNote},get note(){return memory>=0?message:note},
-  delivery,shop,seats,close,reset,tone,nextMemory,show}
+  get signNote(){return lines[0]},get flowerNote(){return memory>=0?lines[1]:pickup},get bagNote(){return memory>=0?lines[2]:bagNote},get note(){return memory>=0?message:note},
+  delivery,shop,seats,close,reset,tone,nextMemory,show,doubleBill:done=>movie(false,done)}
 }

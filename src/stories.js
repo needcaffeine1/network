@@ -1,3 +1,4 @@
+import {postcard} from './postcards.js'
 import {gardenStory} from './garden.js'
 import {sweetShop} from './sweets.js'
 import {bookshop} from './bookmark.js'
@@ -14,7 +15,13 @@ export function episodes(context){
   note('plaza','ABCDE'[i]+'　·　'+where,title[i],`<div class="keepsake toned">${object}</div><p>${request}</p>`,[['Walk to the '+destination.toLowerCase(),()=>travel('Square',destination,arrive)]])
  }
  function end(i,heading,content,more=[]){
-  note(i===4?'tower':'filmNight',i===4?(places?'AT ÉTOILE’S HOUSE':'AT THE CLOCK TOWER'):'FRIDAY EVENING　·　GOOSE FOUNTAIN',heading,content,
+  const conclude=()=>afterFilm(i,heading,content,more)
+  if(i===4||!places?.walkTo)return conclude()
+  note('filmNight','SEVEN O’CLOCK · THE SQUARE',heading,content,[['Watch with Luna',()=>film.doubleBill(conclude)]])
+ }
+ function afterFilm(i,heading,content,more){
+  const sample=i===1?'<span class="light live"></span> <span class="light"></span>':i===2?'<span class="seatKey"><i class="ink0"></i><i class="ink1"></i></span>':i===3?'<span class="dish">'+[0,50,100].map(v=>'<i class="delight" style="--col:'+v+'%"></i>').join('')+'</span>':''
+  note(i===4?'tower':'filmNight','SATURDAY MORNING · A LETTER','A note from '+(i===4?'Étoile':'Luna'),(i===4?content:'')+postcard(i,sample),
     [...more,[places?'Village':'Map',map],['Play again',()=>begin(i)],i===4?['All stories',home]:['ABCDE'[i+1]+' · '+title[i+1],()=>begin(i+1)]])
  }
  const shared={...context,note,intro:context.intro||intro,end}
@@ -38,7 +45,7 @@ function allocate(requested){
 const tickets=pair=>`<div class="pair">${pair.map(i=>`<div class="stub"><div><small>OPEN-AIR CINEMA</small><b>Goose Fountain</b><span>FRI　·　7 PM</span></div><strong>${seat(i)}</strong></div>`).join('')}</div>`
 function cinema({intro,film,note,travel,end,places}){
  let chosen=[],issued=[],marks=false
- intro(2,'THE BOX OFFICE',prop('booth'),'“Brume, could you get two seats together? I’ll wait for you in the square.”<br><i>Luna</i>','Box office',()=>office(false))
+ intro(2,'THE BOX OFFICE',prop('booth'),'“Last time we sat three rows apart! Could you get us two seats together? The green ones are free. I’ll wait for you in the square.”<br><i>Luna</i>','Box office',()=>office(false))
  function office(review){
   film.show('tableScene',backdrop('screenDay')+`<article class="letterCard boothPage">
     <small>${review?label:'TICKET WINDOW　·　FRIDAY AT SEVEN'}</small>
@@ -52,12 +59,12 @@ function cinema({intro,film,note,travel,end,places}){
   function paint(){
    const symbols=['○','×','✓']
    const text=['Available','Reserved','Selected']
-   document.querySelector('.seatKey').innerHTML=text.map((t,i)=>`<span><i class="ink${i} toned">${marks?symbols[i]:''}</i>${t}</span>`).join('')
+   document.querySelector('.seatKey').innerHTML=marks?text.map((t,i)=>`<span><i class="ink${i} toned">${marks?symbols[i]:''}</i>${t}</span>`).join(''):'“The green seats are free. The red ones are taken.”'
    document.querySelectorAll('[data-chair]').forEach((b,i)=>{
     const status=chosen.includes(i)?2:sold.has(i)?1:0
     b.firstChild.className='toned ink'+status
     b.firstChild.textContent=marks?symbols[status]:''
-    b.setAttribute('aria-label','Seat '+seat(i)+(marks?', '+text[status]:''))
+    b.setAttribute('aria-label','Seat '+seat(i)+(marks?', '+['circle','cross','tick'][status]:''))
     b.setAttribute('aria-pressed',String(status===2))
    })
    $('requested').textContent=chosen.length?'Your request　'+chosen.map(seat).join('  ·  '):'Choose two places side by side.'
@@ -79,11 +86,11 @@ function cinema({intro,film,note,travel,end,places}){
    issued=allocate(chosen)
    if(review){
     if(neighbours(issued)){
-     if(!places?.walkTo)return finish()
+     if(!places?.walkTo)return sit()
      places.issued=issued.slice()
-     return travel('Box office','Gate',finish)
+     return travel('Box office','Gate',sit)
     }
-    $('requested').textContent=issued.map(seat).join(' and ')+' are apart. Pick two neighbouring free seats.'
+    $('requested').textContent=issued.map(seat).join(' and ')+' are apart.'
     return
    }
    if(places){
@@ -108,7 +115,21 @@ function cinema({intro,film,note,travel,end,places}){
    travel('Cinema','Box office',()=>office(true))
   }
   note('filmNight','IN THE AISLE',together?'“Here we are, side by side.”':'“Wait… aren’t we sitting together?”',tickets(issued)+'<p>'+detail+'</p>',
-    together?[['Take our seats',finish],['A Little Change',ask]]:[['A Little Change',ask]])
+    together?[['Take our seats',sit],['A Little Change',ask]]:[['A Little Change',ask]])
+ }
+ function sit(){
+  const seated=new Set()
+  film.show('tableScene',backdrop('filmNight')+`<article class="letterCard boothPage"><small>OPEN-AIR CINEMA</small><h2>Find your seats</h2>
+   <div class="seatKey">${issued.map(i=>'<span class="littleStub">'+seat(i)+'</span>').join('')}</div>
+   <div class="screenLine">SCREEN</div><div class="seatPlan">${Array.from({length:18},(_,i)=>`<button class="chair" data-seat-index="${i}" aria-label="Seat ${seat(i)}" aria-pressed="false"><i class="toned"></i><span>${seat(i)}</span></button>`).join('')}</div>
+   <p id="seatCheck" role="status">Tap the chairs shown on your tickets.</p></article>`,true)
+  $('friday').querySelectorAll('button[data-seat-index]').forEach(b=>b.onclick=()=>{
+   const i=Number(b.dataset.seatIndex)
+   if(!issued.includes(i)){$('seatCheck').textContent='“Someone’s sitting here.”';return}
+   seated.add(i);b.setAttribute('aria-pressed','true')
+   if(seated.size===2)return finish()
+   $('seatCheck').textContent='One seat left to find.'
+  })
  }
  function finish(){
   end(2,'“Here come the opening credits!”',tickets(issued)+'<p>Brume and Luna settle into neighbouring seats as the first film begins.</p>')

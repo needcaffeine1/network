@@ -1,15 +1,16 @@
+import {arrangements} from './florist.js'
 import {firstName,pickup} from './posy-text.js'
 import {paintPosy} from './posy-art.js'
 import {envelope} from './friday-art.js'
 const $=id=>document.getElementById(id)
 const pi=Math.PI
 const paperCanvas='<canvas class="posyArt" width="630" height="825" aria-hidden="true"></canvas>'
-const surface='<div class="atelierBack toned"></div><div class="counterTop" aria-hidden="true"></div>'
+const surface='<div class="atelierBack toned"></div><div class="counterTop toned" aria-hidden="true"></div>'
 const ordinals=['First','Second','Third','Fourth']
-export function flowers({show,guest,clue,take,still,view}){
+export function flowers({show,guest,clue,take,still,view,selection=-1}){
  const recipient=guest?'Étoile':firstName
  const names=['Querencia','Luna',recipient,guest?firstName:'Étoile']
- const list=(guest?[1,2,3,0]:[0,3,2,1]).map((dye,index)=>({index,dye,name:names[dye],own:dye===2,checked:false}))
+ const list=arrangements(guest).map(({dye,index})=>({index,dye,name:names[dye],own:dye===2,checked:false}))
  let current=null,redraw=()=>{},raf=0,active=false
  function clear(){cancelAnimationFrame(raf);active=false;redraw=()=>{}}
  function shelf(focus=-1){
@@ -52,7 +53,7 @@ export function flowers({show,guest,clue,take,still,view}){
    const back=isBack()
    if(back)current.checked=true
    $('turnTitle').textContent=back?current.name+'’s bouquet':current.checked?'Here’s the ribbon.':'Whose bouquet is this?'
-   $('turnHint').textContent=back?(current.own?'That’s your name. Take the envelope.' : 'Look for '+recipient+' on another tag.'):'Drag sideways or turn it over to read the tag.'
+   $('turnHint').textContent=back?(current.own?'Take the envelope from the flowers.' : 'Put the bouquet back when you’re ready.'):'Drag sideways or turn it over to read the tag.'
    button.textContent=back?'Show front':'Turn over'
 
   }
@@ -122,6 +123,6 @@ export function flowers({show,guest,clue,take,still,view}){
   }
   describe();redraw();rotor.focus({preventScroll:true})
  }
- shelf()
+ if(selection>=0)lift(selection);else shelf()
  return {clear,redraw:()=>redraw()}
 }

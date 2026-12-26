@@ -7,7 +7,7 @@ const fruit=[
  '<circle cx="16" cy="16" r="12"/><path d="M16 4V28M4 16H28M8 8L24 24M24 8L8 24"/>'
 ]
 function item(k,cup=false,marks=false){
- return `<span class="treat"><i class="delight toned ${cup?'juice':''}" style="--col:${k*50}%"></i>${marks?(cup?`<b>${flavour[k]}</b>`:`<svg aria-hidden="true" viewBox="0 0 32 32">${fruit[k]}</svg>`):''}</span>`
+ return `<span class="treat"><i class="delight toned ${cup?'juice':''}" style="--col:${k*50}%"></i>${marks?(`<svg aria-hidden="true" viewBox="0 0 32 32">${fruit[k]}</svg>`):''}</span>`
 }
 function shuffled(items){
  for(let i=items.length-1;i>0;i--){
@@ -17,27 +17,27 @@ function shuffled(items){
 }
 export function sweetShop({intro,film,note,travel,end,places}){
  const tray=shuffled([0,0,0,1,1,1,2,2,2]),drinks=shuffled([0,1,2])
- let picked=[],drink=-1,stamps=false,sleeves=false,tags=false
+ let picked=[],drink=-1,stamps=false,sleeves=false
  const order=()=>picked.map(i=>item(tray[i],false,stamps)).join('')+(drink>=0?item(drinks[drink],true,sleeves):'')
  const right=()=>picked.every(i=>tray[i]===0)&&drinks[drink]===1
- intro(3,'THE CAFÉ',prop('sack'),'“Could you bring me two strawberry jellies and an apple juice? I’ll save you a seat.”<br><i>Luna</i>','Café',()=>shop(false))
+ intro(3,'THE CAFÉ',prop('sack'),'“Could you bring me two strawberry jellies and an apple juice? The red ones are strawberry and the green ones are apple. I’ll bring the biscuits.”<br><i>Luna</i>','Café',()=>shop(false))
  function shop(review){
   film.show('tableScene',backdrop('terrace')+`<article class="letterCard sweetPage"><small>${review?label:'CAFÉ　·　LUNA’S ORDER'}</small>
-   <h2>Two strawberry jellies &amp; an apple juice</h2>
-   <p class="fineprint">Tap a sweet to pick it up with the tongs. Tap it again to put it back.</p>
-   ${review?'<div class="ends aids">'+button('stamps','Fruit stamps',true)+button('tags','Flavour labels',true)+button('sleeves','Cup sleeves',true)+'</div>':''}
+   <h2>Two jellies and a juice</h2>
+   <p class="fineprint">Two strawberry jellies and an apple juice. <br>“Red for strawberry, green for apple, orange for orange.”</p>
+   ${review?'<div class="ends aids">'+button('stamps','Fruit stamps',true)+button('sleeves','Cup sleeves',true)+'</div>':''}
    <div class="shopTray">
     <div class="candyGrid">${tray.map((_,i)=>`<button data-sweet="${i}"></button>`).join('')}</div>
     <div class="cupTray"><div class="cupRow">${drinks.map((_,i)=>`<button data-drink="${i}"></button>`).join('')}</div>
-    <div class="packed"><i class="prop sack toned"></i><div id="order"></div></div></div>
+    <div class="packed"><button id="pack" aria-label="${review?'Check the order':'Pack the bag'}"><i class="prop sack toned"></i></button><div id="order"></div></div></div>
     <i class="prop tongs toned" id="tongs"></i>
    </div><p class="fineprint" role="status" id="orderLine"></p>
-   <div class="ends">${button('empty','Start again',true)}${button('pack',review?'Check the order':'Pack the bag')}</div></article>`,true)
+   <div class="ends">${button('empty','Start again',true)}</div></article>`,true)
   const sweet=[...document.querySelectorAll('[data-sweet]')],cups=[...document.querySelectorAll('[data-drink]')]
   function paint(){
    sweet.forEach((b,i)=>{
-    b.innerHTML=item(tray[i],false,stamps)+(tags?'<em>'+flavour[tray[i]]+'</em>':'')
-    b.setAttribute('aria-label','Jelly '+(i+1)+(tags||stamps?', '+flavour[tray[i]]:''))
+    b.innerHTML=item(tray[i],false,stamps)
+    b.setAttribute('aria-label','Jelly '+(i+1)+(stamps?', '+flavour[tray[i]]:''))
     b.setAttribute('aria-pressed',String(picked.includes(i)))
    })
    cups.forEach((b,i)=>{
@@ -45,14 +45,13 @@ export function sweetShop({intro,film,note,travel,end,places}){
     b.setAttribute('aria-label','Drink '+(i+1)+(sleeves?', '+flavour[drinks[i]]:''))
     b.setAttribute('aria-pressed',String(drink===i))
    })
-   if(review)for(const [id,value] of Object.entries({stamps,tags,sleeves}))$(id).setAttribute('aria-pressed',String(value))
+   if(review)for(const [id,value] of Object.entries({stamps,sleeves}))$(id).setAttribute('aria-pressed',String(value))
    $('order').innerHTML=order()
-   $('orderLine').textContent=picked.length+' of 2 jellies　·　'+(drink<0?'Choose a drink':'1 drink packed')
+   $('orderLine').textContent=picked.length+' of 2 jellies　·　'+(drink<0?'Choose a drink':picked.length===2?'Tap the bag to pack.':'1 drink selected')
    $('pack').disabled=picked.length!==2||drink<0
   }
   if(review){
    $('stamps').onclick=()=>{stamps=!stamps;paint()}
-   $('tags').onclick=()=>{tags=!tags;paint()}
    $('sleeves').onclick=()=>{sleeves=!sleeves;paint()}
   }
   sweet.forEach((b,i)=>b.onclick=()=>{
@@ -69,9 +68,10 @@ export function sweetShop({intro,film,note,travel,end,places}){
   cups.forEach((b,i)=>b.onclick=()=>{drink=drink===i?-1:i;paint()})
   $('empty').onclick=()=>{picked=[];drink=-1;paint()}
   $('pack').onclick=()=>{
+   if(places?.walkTo&&(!review||right()))places.parcel={art:prop('sack'),contents:order(),label:'Two jellies and a juice'}
    if(review){
     if(right())return places?.walkTo?travel('Café','Cinema',finish):finish()
-    $('orderLine').textContent=(picked.some(i=>tray[i]!==0)?'Check the strawberry jellies. ':'')+(drinks[drink]!==1?'Check the apple juice.':'')
+    $('orderLine').textContent='The order doesn’t match yet.'
     return
    }
    if(places)return travel('Café','Shopfront',()=>places.gate(()=>travel('Shopfront','Cinema',screening)))
@@ -80,12 +80,12 @@ export function sweetShop({intro,film,note,travel,end,places}){
   paint()
  }
  function screening(){
-  film.show('reel','<div class="cinemaPage toned">'+picture(false)+'</div><div class="lineBox">The film begins. Luna reaches into the bag.</div>'+button('taste','Share the sweets'))
+  film.show('reel','<div class="cinemaPage toned">'+picture(false)+'</div><div class="lineBox">The film begins. Luna reaches into the bag.</div>'+`<button class="shareTreats" id="taste" aria-label="Share the sweets">${order()}</button>`)
   $('taste').onclick=()=>{
    const flavours=picked.map(i=>tray[i]),other=flavours.find(k=>k!==0)
    const quote=other!==undefined?'“Oh, is this '+flavour[other].toLowerCase()+'?”':drinks[drink]!==1?'“Is this '+flavour[drinks[drink]].toLowerCase()+' juice?”':'“Strawberry! My favourite.”'
    note('filmNight','DURING THE FILM',quote,`<div class="receipt">${order()}</div><p>${flavours.map(n=>flavour[n]).join(' and ').toLowerCase().replace(/^./,s=>s.toUpperCase())} jellies. ${flavour[drinks[drink]]} juice.</p>`,
-    [[right()?'Keep watching':'Share what we have',finish],['A Little Change',()=>places?.walkTo?travel('Cinema','Café',()=>shop(true)):shop(true)]])
+    [[right()?'Keep watching':'Share what we have',finish],['Swap a jelly for a biscuit',()=>end(3,'“Half each?”','<p>Luna breaks a biscuit in two. You pass her a jelly as the first stars appear on screen.</p>')],['A Little Change',()=>places?.walkTo?travel('Cinema','Café',()=>shop(true)):shop(true)]])
   }
  }
  function finish(){end(3,'“Here, you have one.”','<div class="receipt">'+order()+'</div><p>Luna passes you a jelly as the little boat sails across the screen.</p>')}

@@ -1,5 +1,5 @@
 import {$,button,prop,backdrop} from './story-ui.js'
-import {matrix,color} from './vision.js'
+import {matrix} from './vision.js'
 
 const books=['The Little Sailboat','A Moon for Friday','The Bird Who Came Home']
 const covers=['boatbook','moonbook','birdbook']
@@ -12,15 +12,15 @@ function tint(id,view){
  const flat=[0,3,6].map(i=>m.slice(i,i+3).join(' ')+' 0 0').join(' ')+' 0 0 0 1 0'
  return `<filter id="${id}" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="${flat}"/></filter>`
 }
-function skyName(rgb,view){
- const [r,g,b]=color(rgb,...view).match(/\d+/g).map(Number)
- const top=Math.max(r,g,b),d=top-Math.min(r,g,b)
- if(d<24)return 'grey'
- const h=((top===r?(g-b)/d:top===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360
- return h<16||h>=345?'red':h<41?'amber':h<72?'golden':h<158?'green':h<190?'teal':h<255?'blue':h<299?'violet':'pink'
-}
 function paper(inks,edit=false,view=null,id='mark'){
- const region=(i,d)=>`<path data-region="${i}" ${edit?`role="button" tabindex="0" aria-label="Colour ${parts[i].toLowerCase()}"`:''} d="${d}" fill="rgb(${paints[inks[i]]||blank})"/>`
+ // Keep the painted outline intact. Give the crescent and mast a solid
+ // target and centre the water button in the open water below the hull.
+ const hit=edit?{1:'M107 68Q145 86 129 108Q87 113 107 68Z',3:'M19 282H144V310H19Z',4:'M76 196H85V250H76Z'}:{}
+ const region=(i,d)=>{
+  const attrs=edit?`role="button" tabindex="0" aria-label="Colour ${parts[i].toLowerCase()}"`:''
+  return `<path data-region="${i}" ${hit[i]?'':attrs} d="${d}" fill="rgb(${paints[inks[i]]||blank})"/>`+
+   (hit[i]?`<path data-hit="${i}" ${attrs} d="${hit[i]}" fill="transparent" stroke="none"/>`:'')
+ }
  return `<svg viewBox="0 0 164 366" class="bookMark" ${edit?'role="group"':'role="img"'} aria-label="A sailboat under the moon">
  <defs>${view?tint(id,view):''}
  <pattern id="grain${id}" width="144" height="312" patternUnits="userSpaceOnUse"><image href="square.png" x="-1090" y="0" width="3000" height="2000"/></pattern></defs>
@@ -41,65 +41,62 @@ function paper(inks,edit=false,view=null,id='mark'){
  </g></svg>`
 }
 export function bookshop({intro,film,travel,trip,note,end,places}){
- let book=1,pencil=0,inks=Array(6).fill(-1),history=[],mine,guest
+ let book=1,pencil=-1,inks=Array(6).fill(-1),history=[],mine,guest
  const cover=()=>prop(covers[book])
  if(places){
    places.desk=studio
-   places.parcel={art:cover(),label:books[book]}
+   places.parcel=null
  }
- intro(4,'THE BOOKSHOP',cover(),'Étoile’s train arrives this afternoon. Choose a story for her and tuck a hand-coloured bookmark between its pages.','Bookshop',shelf)
+ intro(4,'THE BOOKSHOP',cover(),'“Étoile’s coming home today. Could you find her a book and make her a bookmark? She loves the boats in the harbour. How about green hills and a pink sail?”','Bookshop',shelf)
  function shelf(){
   film.show('tableScene',backdrop('tower')+`<article class="letterCard bookPage"><small>${places?"THE SECOND-HAND BOOKSHOP":"THE SECOND-HAND BOOKSTALL"}</small><h2>Which story would Étoile like?</h2>
-   <p>“The brown one is about the moon,” says the bookseller. “Open any of them.”</p>
+   <p>“You can open any of them,” says the bookseller.</p>
    <div class="bookRow">${covers.map((c,i)=>`<button aria-label="Open book ${i+1}" id="book${i}"><span class="toned">${prop(c)}</span></button>`).join('')}</div>
    <p class="fineprint">Choose a cover to read the title.</p></article>`,true)
   books.forEach((name,i)=>$('book'+i).onclick=()=>{
    book=i
    if(places)places.parcel={art:cover(),label:books[book]}
-   note('tower','ON THE FIRST PAGE',name,`<div class="keepsake toned">${cover()}</div><p>“${['A boat no bigger than a leaf set off to find the sea.','The moon was still asleep when the first stars came out.','Every autumn the white bird found the same window open.'][i]}”</p>`,
+   note('tower','ON THE FIRST PAGE',name,`<div class="keepsake toned">${cover()}</div><p>“${['A boat no bigger than a leaf set off to find the sea.','The moon was still asleep when the first stars came out.','Every autumn the bird found the same window open.'][i]}”</p>`,
    [['Other books',shelf],['Make a bookmark',places?()=>travel('Bookshop','Desk',studio):studio]],true)
   })
  }
  function studio(){
   film.show('tableScene',backdrop('tower')+`<article class="letterCard studioPage"><div class="markHolder toned">${paper(inks,true)}</div>
    <div class="pencilCase"><small>FOR ÉTOILE　·　${books[book]}</small><h2>Colour the bookmark</h2>
-   <p>Pick a pencil, then touch the sky, moon, hills, water, sail or boat.</p>
+   <p>“How about green hills and a pink sail?” Pick a pencil, then touch the drawing.</p>
    <div class="pencils">${paints.map((rgb,i)=>`<button aria-label="Pencil ${i+1}" id="pen${i}"><span class="toned" style="--lead:rgb(${rgb})"></span></button>`).join('')}</div>
-   <div class="parts">${parts.map((part,i)=>`<button id="part${i}">${part}</button>`).join('')}</div>
    <p id="pencilNote" role="status" class="fineprint"></p><div class="ends">${button('undo','Undo',true)}${button('finishMark','Tuck it into the book')}</div></div></article>`,true)
   function update(){
    paints.forEach((_,i)=>$('pen'+i).setAttribute('aria-pressed',String(i===pencil)))
-   document.querySelectorAll('[data-region]').forEach((part,i)=>part.setAttribute('fill','rgb('+(paints[inks[i]]||blank)+')'))
+   document.querySelectorAll('.markHolder [data-region]').forEach((part,i)=>part.setAttribute('fill','rgb('+(paints[inks[i]]||blank)+')'))
    $('undo').disabled=!history.length
    $('finishMark').disabled=!inks.some(i=>i>=0)
-   $('pencilNote').textContent='Pencil '+(pencil+1)+'　·　'+(inks[0]===-1?'Try the sky first.':'Leave as much paper showing as you like.')
+   $('pencilNote').textContent=pencil<0?'Choose a pencil.':'Tap another pencil to change it.'
   }
   paints.forEach((_,i)=>$('pen'+i).onclick=()=>{pencil=i;update()})
-  document.querySelectorAll('[data-region]').forEach((p,i)=>{
-   p.onclick=()=>{if(inks[i]===pencil)return;history.push(inks.slice());inks[i]=pencil;update()}
-   $('part'+i).onclick=()=>p.onclick()
-   p.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();p.onclick()}}
+  document.querySelectorAll('.markHolder [data-region]').forEach((p,i)=>{
+   p.onclick=()=>{if(pencil<0||inks[i]===pencil)return;history.push(inks.slice());inks[i]=pencil;update()}
+   const target=document.querySelector('.markHolder [data-hit="'+i+'"]')||p
+   target.onclick=p.onclick
+   target.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();p.onclick()}}
   })
   $('undo').onclick=()=>{inks=history.pop();update()}
   $('finishMark').onclick=()=>{
    if(places)places.parcel={art:'<span class="giftBook">'+cover()+paper(inks)+'</span>',label:books[book]+' · bookmarked'}
    mine=trip.view;guest=mine[0]===2&&mine[1]?[1,100]:[2,95]
-   note('tower',places?'THE WINDOW DESK':'ON THE WAY TO THE CLOCK TOWER',books[book],`<div class="tuckedGift toned">${cover()}${paper(inks)}</div><p>The ribbon peeks out above the pages. ${places?'Étoile is waiting at her front door, just past the clock tower.':'Étoile will be waiting by the clock.'}</p>`,[['Keep colouring',studio],['Walk to Étoile',()=>travel('Bookshop','Clock tower',meet)]])
+   note('tower',places?'THE WINDOW DESK':'ON THE WAY TO THE CLOCK TOWER',books[book],`<div class="tuckedGift toned">${cover()}${paper(inks)}</div><p>The ribbon peeks out above the pages. ${places?'Étoile lives a few doors west of the shop, beside the little postbox.':'Étoile will be waiting by the clock.'}</p>`,[['Keep colouring',studio],['Walk to Étoile',()=>travel('Bookshop','Clock tower',meet)]])
   }
   update()
  }
  function meet(){
-  const part=inks.findIndex(i=>i>=0),name=skyName(paints[inks[part]],guest)
-  const subject=parts[part].toLowerCase()
-  const words=part===2?'look':'looks'
-  note('tower',places?'ÉTOILE　·　AT THE DOOR':'ÉTOILE　·　AT THE CLOCK TOWER',`“The ${subject} ${words} ${name} to me.”`,
+  note('tower',places?'ÉTOILE　·　AT THE DOOR':'ÉTOILE　·　AT THE CLOCK TOWER','“Is this how you saw it?”',
    `<div class="singleMark">${paper(inks,false,guest,'firstLook')}</div><p>“What does it look like to you?”</p>`,[['Compare our views',compare]])
  }
  function compare(){
   film.show('tableScene',backdrop('tower')+`<article class="letterCard compareBook"><small>ONE BOOKMARK　·　TWO VIEWS</small><h2>“We’re looking at the same drawing.”</h2>
    <div class="sideBySide">${[mine,guest].map((v,i)=>`<div><b>${i?'Étoile':'Brume'}</b>${paper(inks,false,v,'look'+i)}<span>${viewName(v)}</span></div>`).join('')}</div>
    <p class="fineprint">Two simulated views of the same pencil marks. Individual experiences vary.</p>
-   <div class="ends">${button('giveBook',places?'Leave the book with Étoile':'Give Étoile the book')}</div></article>`)
+   <div class="ends"><button class="giveBook" id="giveBook" aria-label="Leave the book with Étoile"><span class="toned">${cover()}</span></button></div><p class="fineprint">Tap the book to give it to Étoile.</p></article>`)
   $('giveBook').onclick=()=>end(4,places?'“I’ll start it tonight.”':'“I’ll start it on the train home.”',`<div class="tuckedGift toned">${cover()}${paper(inks)}</div><p>Étoile slips your bookmark into the first chapter of <i>${books[book]}</i>.</p>`,[['Compare again',compare]])
  }
 }

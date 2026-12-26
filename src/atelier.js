@@ -1,7 +1,9 @@
+import {blocks,planters,edge,south,lanes} from './lanes.js'
 import {gooseAngle,gooseDepth,signpost} from './scene.js'
 import {cutPaper,fold,pageDetails,pageShadows} from './binding.js'
 import {props as signs} from './signs.js'
 // Each paper cutout has its own depth, not a screen-space offset.
+import {rounds} from './neighbours.js'
 const atlas={}
 let sets=[],obstacles=[]
 function make(name,w,h,draw,cut=.45){
@@ -20,6 +22,18 @@ export async function loadArt(){
  cast.src='places/cast.png'
  await cast.decode()
  for(let i=0;i<8;i++)tile('resident'+i,cast,i%4*384,i<4?0:512,384,512)
+ const [letters,books]=await Promise.all(['keepsakes','errands'].map(async src=>{
+  const im=new Image();im.src=src+'.png';await im.decode();return im
+ }))
+ tile('envelope',letters,52,604,420,302)
+ // Use the same striped kiosk as the box-office letter.
+ tile('kiosk',books,67,512,387,473)
+ tile('timber',books,125,733,38,67)
+ cutPaper(atlas.kiosk,4)
+ make('slip',120,60,c=>{
+  c.fillStyle='#fff0cd';c.fillRect(0,0,120,60);c.strokeStyle='#97532c';c.lineWidth=4;c.strokeRect(4,4,112,52)
+  c.fillStyle='#994632';c.font='bold 23px Georgia';c.fillText('7 PM',14,38);c.fillRect(90,4,8,52)
+ })
  signs(make)
  for(let k=0;k<4;k++){
   tile('walk'+k,people,k*384,1,384,512)
@@ -151,12 +165,17 @@ export function paintedSet(people,garden=false){
  if(!garden)return base
  const plants=[]
  for(const side of [-1,1]){
-  for(const [i,z] of [5.6,3.8,2.1,.3,-1.25].entries()){
-   plants.push({o:atlas[i%2?"roses":"bank"],x:-6.13+side*1.46,y:.02,z,w:1.52,h:1.02,angle:-side*.76,still:true})
+  for(const [i,z] of [4.28,3.05,1.85,.64].entries()){
+   if(side<0&&(i===1||i===2))continue
+   plants.push({o:atlas[i%2?"roses":"bank"],x:-6.13+side*1.54,y:.29,z,w:1.08,h:1.02,angle:-side*.76,still:true})
   }
-  plants.push({o:atlas.vine,x:-6.1+side*1.38,y:1.77,z:2.3,w:-side*2.1,h:1.86,angle:0,still:true})
+  plants.push({o:atlas.vine,x:-6.1+side*1.37,y:.52,z:5.12,w:-side*.65,h:2.22,angle:0,still:true})
  }
- return base.concat(plants)
+ for(const side of [-1,1]){
+  plants.push({o:atlas.vine,x:-6.14+side*.92,y:.91,z:-.35,w:side*1.95,h:1.82,angle:0,still:true})
+  plants.push({o:atlas.roses,x:-6.14+side*1.36,y:.02,z:.18,w:side*1.0,h:1.54,angle:0,still:true})
+ }
+ return base.filter(q=>q.o!==atlas.bank).concat(plants)
 }
 // Distant paper scenery surrounds the whole book at a fixed radius.
 // Each chord shares its end points with its neighbours. Only the north
@@ -195,49 +214,57 @@ function buildSet(withPeople){
  for(let j=0;j<3;j++)for(let i=0;i<4;i++){
   stand('chair',3.6+i*.77,-.008,2.38+j*.85,.63,.98,0,0,.7)
  }
- stand('postbox',-2.09,-.02,9.2,.735,1.52,.85,.16,.84)
- stand('projector',6.45,0,4.57,.94,1.67,-.47)
- stand('watering',-4.91,.01,2.07,.77,.72,-1.14)
+ stand('postbox',-4.85,-.02,11.98,.735,1.52,.85,.16,.84)
+ stand('postbox',9.88,.01,-6.14,.71,1.48,.35,0,.84)
+ stand('projector',6.77,0,4.08,.94,1.67,-.47)
+ stand('watering',-5.25,.01,.17,.77,.72,-1.14)
  stand('watering',-7.56,.01,-.29,.75,.7,.43)
  add('screen',5,1.02,1.105,4.37,2.56)
  for(let side of [-1,1]){
-  add('house',side*19.25,0,1,14,7.9,-side*right)
-  add('up',side*20.35,0,11.6,7.2,6.1,-side*right)
+  add('house',side*edge,0,.63,14.77,7.9,-side*right)
+  add('up',side*edge,0,11.6,7.22,6.1,-side*right)
   add('house',side*5.16,0,15.24,10.32,6.52,Math.PI)
-  // Join three walls at the same two corners, with a narrow paper return.
-  add('house',side*13,0,2.555,9.61,6.7,side*right)
-  add('up',side*11.15,0,7.36,3.70,6.7)
-  add('house',side*11.15,0,-2.25,3.70,6.7,Math.PI)
-  add('house',side*9.3,0,2.555,9.61,6.7,-side*right)
-  for(const x of [9.3,13])for(const z of [7.36,-2.25]){
-   const a=(x===13?1:-1)*side,b=z<0?-1:1
-   add('binding',side*x+.012*a,.004,z+.012*b,.12,6.71,Math.atan2(a,b))
+  for(const b of blocks.filter(q=>q.side===side)){
+   for(const sign of [-1,1]){
+    const X=b.x+sign*b.width/2
+    add('up',X,0,b.z,b.depth,6.7,sign*right)
+    add(sign>0?'up':'house',b.x,0,b.z+sign*b.depth/2,b.width,6.7,sign>0?0:Math.PI)
+    for(const dz of [-1,1])add('binding',X+.012*sign,.004,b.z+dz*(b.depth/2+.012),.12,6.71,Math.atan2(sign,dz))
+   }
   }
   add('house',side*15.8,0,14,11,7.5,Math.PI)
-  add('house',side*16.1,0,side===1?-6.4:-5.55,6.1,6.7)
-  for(const z of [6.35,3.1,-.35]){
+  add('house',side*16.1,0,side===1?-6.4:-5.55,6.12,6.7)
+  for(const z of planters){
    stand('roses',side*13.4,.01,z,1.1,.99,side*right)
    add('vine',side*13.12,2.12,z,2.2,2.45,side*right)
   }
   stand('tree',side*18,.01,11.36,5.5,5.5,-side*.65,.2,.28)
  }
- add('house',-10.35,0,-5.6,5.42,6.7)
+ for(let i=0;i<19;i++)add('roses',2*i-18,.32,south+.08,i%2?-2.11:2.11,1.28+.16*Math.cos(i*4),Math.PI)
+ add('house',.74,0,-6.82,.62,6.6)
+ add('house',12.83,0,-6.82,.46,6.6)
+ add('house',13.05,0,-6.61,.44,6.6,-right)
+ add('house',-10.35,0,-5.55,5.42,6.7)
  add('house',6.81,0,-6.82,11.62,6.6)
- for(const [x,z,h,a] of [[-8.32,5,5.9,1.25],[8.93,4.33,4.0,-1.57],[1.14,-6.04,4.86,.32],[-5.9,12.65,6,-.12],[5.7,12.36,6,.12]]){
+ for(const [x,z,h,a] of [[-9.98,5,5.9,1.25],[9.86,4.53,4.0,-1.57],[1.14,-6.04,4.86,.32],[-5.9,12.65,6,-.12],[5.7,12.36,6,.12]]){
   stand('tree',x,-.05,z,h,h,a,.14,.27)
  }
  add('leaves',-3.8,3.24,7.8,4.7,4.1)
  add('leaves',4.85,3.28,7.9,-4.8,4.3)
  if(withPeople){
-  stand('pair',-8.36,0,1.17,1.55,1.84,.94,.065)
-  stand('pair',-16.55,0,-.23,1.53,1.8,.8,.065)
-  stand('pair',16.93,0,6.32,-1.53,1.8,-.85,.065)
+  stand('pair',1.42,0,-2.61,1.46,1.76,.18,.065)
   add('owner',-3.94,.52,-9.94,1.53,1.67)
  }
+ stand('kiosk',2.41,0,5.44,2.03,2.76,0,0,.77)
+ // Wood behind the cutout gives the booth depth from the side lanes.
+ for(const side of [-1,1]){
+  for(let k=0;k<5;k++)add('timber',2.41+side*.77,0,4.6+k*.184,.19,1.98,right)
+ }
+ for(let k=0;k<8;k++)add('timber',1.735+k*.193,0,4.51,.197,1.98)
  stand('waypost',signpost.x,.006,signpost.z,signpost.w,signpost.h,signpost.angle,0,.27)
- stand('cat',-4.06,.012,.51,.77,.66,.55,.07)
- stand('dog',-2.99,.014,6.91,.94,.6,.76,.065)
- stand('bike',-4.34,-.03,6.52,1.85,1.64,.14,.07,.83)
+ stand('cat',-4.035,.012,.51,.77,.66,1.49,.03,.36)
+ stand('dog',-4.74,.014,5.61,.94,.6,.76,.065)
+ stand('bike',-11.36,-.03,7.74,1.85,1.64,.14,.07,.83)
  // The goose and its water jet are attached to the same fixed pedestal.
  const a=gooseAngle
  for(const side of [-1,1]){
@@ -245,9 +272,10 @@ function buildSet(withPeople){
   add('goose',.4+off*Math.sin(a),.73,3.25+off*Math.cos(a),1.27,1.57,a)
  }
  add('stream',.4+.918*Math.cos(a),.738,3.25-.918*Math.sin(a),.81,1.51,a)
+
  for(let i=0;i<3;i++){
   stand('bank',-4.32,-.016,1.99+1.73*i,1.74,1.21,right,.19,.8)
-  stand('bank',-7.46,-.016,.54+1.53*i,1.54,1.18,right,.18,.8)
+  if(i!==1)stand('bank',-7.56,-.016,i?4.32:.68,i?.94:1.25,1.18,right,.18,.8)
  }
  add('up',-3.6,3.05,-4.32,8.01,3.57)
  add('stripe',-3.6,2.84,-2.65,7.86,1.85,0,1.18)
@@ -280,6 +308,15 @@ function buildSet(withPeople){
    make(key,size,size,c=>{
     c.scale(size/1024,size/1024)
     c.drawImage(atlas.stones.canvas,0,0)
+    c.save()
+    c.scale(102.4,102.4);c.translate(5-x,5-z)
+    c.lineJoin='round';c.lineCap='round'
+    c.beginPath()
+    for(const route of lanes)route.forEach(([u,v],k)=>k?c.lineTo(u,v):c.moveTo(u,v))
+    for(const [width,tint] of [[1.38,'#99623418'],[1.26,'#fff7d84a'],[1.14,'#bd885512']]){
+     c.lineWidth=width;c.strokeStyle=tint;c.stroke()
+    }
+    c.restore()
     pageShadows(c,x,z,nearby,walls)
    })
   }
@@ -294,8 +331,8 @@ function buildSet(withPeople){
  add('inside',-3.63,0,-10.54,5,3.03)
  add('display',-1.05,0,-10.51,2.38,3.03)
  add('display',-6.96,0,-10.51,1.69,3.03)
- add('sunflowers',-4.98,1.08,-9.21,.96,1.09)
- add('roses',-1.97,1.08,-9.26,.82,.78)
+
+
  add('vine',-.89,1.67,-9.98,-1.45,1.47)
  return list
 }
@@ -312,26 +349,40 @@ export function villagers(time,view){
  if(view?.lane){
   const [cx,,cz]=view
   const place=(frame,x,z,flip=false)=>{
-   if(Math.hypot(cx-x,cz-z)>1)actor('resident'+frame,x,z,1.76,flip,.018,Math.atan2(cx-x,cz-z))
+   if(Math.hypot(cx-x,cz-z)>.68)actor('resident'+frame,x,z,1.76,flip,.018,Math.atan2(cx-x,cz-z))
   }
   const phase=time*.54
-  if(view.lane==='D')place([0,1,2,1][Math.floor(time*5)%4],-16.34,3.2+2*Math.sin(phase),Math.cos(phase)<0)
-  if(view.lane==='E'){
-   place(3,16.75,2.18,true)
-   actor('postbox',9.88,-6.14,1.48,false,.01,0)
+  if(!view.free&&view.lane==='D')place([0,1,2,1][Math.floor(time*5)%4],-13.86,3.2+1.5*Math.sin(phase),Math.cos(phase)<0)
+  if(view.free){
+   for(const person of view.locals||rounds(time)){
+    const {id,x,z,frame,flip,prop}=person
+    const d=Math.hypot(cx-x,cz-z)
+    if(d<.1)continue
+    const a=Math.atan2(cx-x,cz-z)
+    const reverse=id!=='usher'&&cz<z
+    actor(frame,x,z,id==='post'?1.8:1.76,reverse?!flip:flip,.018,a)
+    if(prop){
+     // Keep each prop on the viewer-facing side of its paper figure.
+     const [side,y,h]=id==='post'?[reverse?-.29:.29,.95,.14]:[-.42,1.11,.105]
+     actor(prop,x+side*Math.cos(a)+.09*Math.sin(a),z-side*Math.sin(a)+.09*Math.cos(a),h,false,y+.012*Math.sin(time*2),a)
+    }
+   }
+  }else if(view.lane==='E'){
+   place(3,14.03,3.19,true)
   }
-  if(view.lane==='C')place(7,6.35,5.34,true)
+  if(!view.free&&view.lane==='C')place(7,7.44,5.12,true)
   if(view.companion){
    const [x,z,moving]=view.companion
    place(moving?4+Math.floor(time*5)%2:6,x,z)
-  }else if(view.lane==='B')place(6,-7.47,2.28)
+  }
  }
  const phase=time*.47,dx=Math.sin(phase)
  const x=5.36+dx*.98,z=8.09+.035*Math.cos(phase)
  const turning=Math.cos(phase)<0
- actor('walk'+(Math.floor((dx+1)*6.15)%4),x,z,1.81,turning,.01)
+ if(!view?.free)actor('walk'+(Math.floor((dx+1)*6.15)%4),x,z,1.81,turning,.01)
  for(let [k,X,Z] of [[0,3.6,2.15],[1,4.37,3],[2,5.91,3.85],[3,5.14,2.15]]){
-  actor('seat'+k,X,Z,.89,X>5,.46,0)
+  const shift=view?.free?Math.sin(time*.69+k*2.3):0
+  actor('seat'+k,X+.025*shift,Z,.89,X>5,.46+.012*shift,.12*shift)
  }
  return list
 }

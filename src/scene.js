@@ -1,3 +1,4 @@
+import {south} from "./lanes.js"
 // Floor plan in metres. The same samples drive both cameras, the path and its distance.
 export const eye=2.36,door=-4.4,cx=-3.6,F=[.4,3.25]
 export const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),mix=(a,b,t)=>a+(b-a)*t
@@ -38,9 +39,18 @@ function sample(way){
 export const paths=ways.map(sample)
 // The café is on the west side of the block. Leave by the terrace and
 // cross the south side of the square, between the sign and the postbox.
+export let gardenExit
+export const garden={x:-6.14,arch:5.05,table:.25,gateIndex:200,deskIndex:276}
 export function useCafeWalk(){
+ const green=paths[1]=sample({...ways[1],points:[...start,[-1.43,8.02],[-4.15,8.6],[-6.13,8.59],[-6.14,4.83],[-6.14,1.1],[-5,-.4],...end]})
+ const desk=green.route[garden.deskIndex]
+ gardenExit=sample({...ways[1],mid:4,points:[desk.slice(0,2),[-6.14,5.1],[-6.1,6.94],[-4.63,7.89],[-2.89,7.95],[-1,7.62],[.96,7.55],[2.74,6.6],[4.42,6],[4.98,5.24]]})
+ gardenExit.join=gardenExit.length+10
+ gardenExit.look=[[0,Math.PI],[3,Math.PI],[5.8,1.74],[9,1.5],[12,1.15],[gardenExit.length,0]]
+ green.look=[[0,-.31],[1.55,-.31],[4.6,-1.32],[6,-1.32],[green.route[200][2],0],[desk[2],0]]
+
  const way=ways[3]
- const points=[...start,...way.path.slice(0,6),[-16.02,4.26],[-16.04,6.65],
+ const points=[...start,...way.path.slice(0,5),[-15.4,-.25],[-16.02,1.9],[-16.04,6.65],
   [-14.23,9.25],[-11.6,9.95],[-7.4,9.64],[-4.32,8.12],
   [-1.92,7.72],[.9,7.63],[3.1,6.42],[4.68,5.96],[4.98,5.24]]
  const lane=sample({...way,points})
@@ -48,21 +58,52 @@ export function useCafeWalk(){
  lane.join=lane.length+10
  lane.stops=[0,at(7),at(14),lane.length]
  lane.names=['Square','Café','Fountain','Cinema']
- lane.look=[[0,-.31],[1,-.31],[5.1,-1.57],[13,-1.57],[at(6),-.25],
-  [at(7),-1.57],[at(8),-3.14],[at(9),-3.64],[at(10),-4.39],
+ lane.look=[[0,-.31],[1,-.31],[5.1,-1.57],[13,-1.57],[at(6),-.14],
+  [at(7),-.08],[at(8),-2.99],[at(9),-3.64],[at(10),-4.39],
   [at(11),-4.71],[at(12),-5.02],[at(14),-4.76],[at(15),-5.13],
   [at(16),-5.05],[at(17),-5.92],[at(18),-6.283]]
  paths[3]=lane
+ // Ticket window and gate are separate stops on the approach to the screen.
+ const cinema=sample({...ways[2],points:[...start,[2.65,7.4],[4.04,6.65],[4.62,5.98],[4.98,5.24]]})
+ cinema.stops=[0,cinema.route[100][2],cinema.route[200][2],cinema.length]
+ cinema.join=cinema.length+10
+ cinema.look=[[0,-.31],[1,0],[2.6,.58],[4.4,-.12],[6.38,.63],[cinema.length,0]]
+ paths[2]=cinema
+ const east=sample({...ways[4],points:[...start,...ways[4].path.slice(0,5),[15.57,-.81],[14.94,-2.76],[13.72,-3.28],[10.91,-3.3]]})
+ paths[4]=east
+ east.stops=[0,east.route[350][2],east.route[450][2],east.length]
+ east.join=east.length+10
+ east.look=[...headings.E.filter(([s])=>s<18),[19,.09],[east.stops[1],.09],[east.stops[2],-1.27],[east.length,-.23]]
+ // Use the same point on the pavement for both sides of the florist visit.
+ paths[0].entry=paths[0].route[350][2]
+ const firstOutside=200
+ const [,,offset]=evening.route[firstOutside]
+ evening.outside=offset
+ for(const [i,path] of paths.entries()){
+  let points=path.route
+  if(i===1)points=[...points.slice(0,garden.deskIndex),...gardenExit.route]
+  if(i===0)points=[...points.filter(([,,s])=>s<path.entry),...evening.route.slice(firstOutside)]
+  if(i===2){
+   const first=points.slice(0,101)
+   points=[...first,...first.slice(0,-1).reverse(),...points.slice(1)]
+  }
+  let distance=0
+  const route=points.map(([x,z],j)=>{
+   if(j)distance+=Math.hypot(x-points[j-1][0],z-points[j-1][1])
+   return [x,z,distance]
+  })
+  path.preview={...path,route,length:distance}
+ }
 }
 // From the counter, through the shop door, around the goose and up the centre aisle.
 const evening=sample({id:'A',evening:true,mid:5,stop:'Fountain',points:[
- [-4.35,-7.31],[-3.76,-5.76],[-3.6,-4.4],[-3.58,-2.64],[-3.14,-1.18],[-2.65,.85],
- [-2.41,3.39],[-1.93,4.95],[-.77,5.48],[.61,5.55],[1.91,5.88],[3.12,5.96],[4.23,5.85],[4.98,5.24]
+ [-4.35,-7.31],[-3.76,-5.76],[-3.6,-4.4],[-3.6,-2.64],[-3.6,-1.7],[-2.65,.85],
+ [-2.41,3.39],[-1.93,4.95],[-.77,5.48],[.61,5.65],[1.91,6.34],[3.12,6.39],[4.23,5.85],[4.98,5.24]
 ]})
 evening.names=['Shop','Goose Fountain','Aisle','Cinema']
 evening.stops=[0,evening.route[300][2],evening.route[515][2],evening.length]
 export let active,route,length,stops,names
-export function selectWay(i){active=i===5?evening:paths[i];({route,length,stops,names}=active)}
+export function selectWay(i){active=i===6?gardenExit:i===5?evening:paths[i];({route,length,stops,names}=active)}
 selectWay(0)
 export function pos(s){
  let lo=0,hi=route.length-1;s=clamp(s,0,length)
@@ -461,7 +502,82 @@ export function mesh(inked=false){
  }
  // Ground shadows trace the recesses only.
  if(!inked)floor(cx,door+.88,7.84,1.73,'dbcfbd',.004)
- // Two long beds leave a walkable aisle. Their footprints match the plan.
+ if(inked){
+  // Low capped stone wall at the south promenade.
+  for(let i=-19;i<=19;i++){
+   box(i,0,south,1,.68,.34,'d4b998',true)
+   box(i,.68,south,1,.12,.43,'eedbb9',true)
+  }
+  // Walk-through pergola, open aisle and potting bench, all in village coordinates.
+  const {x,arch:z,table:t}=garden
+  for(const [bx,bz,w,d] of beds){
+   box(bx,.01,bz,w,.21,d,'ce9777',true)
+   box(bx,.22,bz,w+.06,.075,d+.05,'efc7a2',true)
+   box(bx,.295,bz,w-.05,.01,d-.11,'886353')
+  }
+  for(const side of [-1,1]){
+   const X=x+side*1.29
+   for(const Z of [z,z-.8]){
+    box(X,0,Z,.115,2.42,.115,green,true)
+    box(X,0,Z,.23,.27,.23,cream,true)
+    for(let j=0;j<8;j++)beam([X,.26+j*.25,Z],[X+side*.35,.51+j*.25,Z],.022,green)
+   }
+   for(let j=0;j<6;j++)beam([X,.36+j*.36,z],[X,.36+j*.36,z-.8],.022,green)
+  }
+  for(const Z of [z,z-.8]){
+   const pt=i=>[x+1.29*Math.cos(i*Math.PI/20),2.42+1.18*Math.sin(i*Math.PI/20),Z]
+   for(let i=0;i<20;i++){
+    const a=pt(i)
+    beam(a,pt(i+1),.068,green)
+    if(Z===z&&i%2===0)beam(a,[a[0],a[1],z-.8],.032,green)
+    if(Z===z){
+     ball(a[0],a[1],Z,.17,.13,.105,i%2?'72864b':'91a364',5)
+     flower(a[0],a[1],Z+.13+i*.001,.09+.04*(i%3),['da7870','fce1be','c05863'][i%3])
+    }
+   }
+  }
+  // Trellis behind the bench separates the garden from the shop lane.
+  for(let i=-8;i<=8;i++){
+   box(x+i*.235,0,t-.91,.222,1.83+.11*Math.cos(i*.75),.07,'e9dbb8',true)
+   if(i%4===0)box(x+i*.235,0,t-.81,.092,2.57,.095,green,true)
+  }
+  for(const h of [.23,1.51,2.44])box(x,h,t-.78,3.96,.082,.08,green,true)
+  for(let j=0;j<15;j++){
+   const a=x+(j-7)*.25
+   ball(a,2.28+.14*Math.sin(j),t-.84,.24,.28,.23,j%2?'839452':'a1a95e',5)
+   flower(a,2.22+.19*Math.cos(j),t-.54+j*.001,.127,pink[j%3])
+  }
+  for(const dx of [-.73,.73])for(const dz of [-.24,.24])box(x+dx,0,t+dz,.08,.92,.08,wood)
+  box(x,.92,t,1.8,.11,.72,'bf8961',true)
+  for(const dx of [-.33,.33]){
+   box(x+dx,1.03,t,.43,.1,.36,green,true)
+   box(x+dx,1.13,t,.24,.08,.26,cream,true)
+  }
+  // Ticket kiosk beside the aisle. Keep the open east edge clear for the audience.
+  // Inset front doors, steps, trim and handles at the three destination facades.
+  for(const [X,Z,c] of [[-15.73,-5.43,green],[16.03,-6.23,red],[10.76,-6.61,'547e85']]){
+   box(X,.01,Z+.29,1.92,.14,.66,stone,true)
+   box(X,.15,Z,1.66,2.79,.15,cream,true)
+   box(X,.15,Z+.1,1.4,2.61,.12,c,true)
+   for(let j=0;j<3;j++)for(let h=0;h<2;h++)box(X+(j-1)*.4,1.49+h*.53,Z+.171,.35,.46,.02,'5a6863',true)
+   for(let j of [-1,1])box(X+j*.31,.34,Z+.18,.49,.87,.035,c,true)
+   for(const i of [-1,0,1]){
+    for(let j=0;j<2;j++){
+     const px=X+i*.4,py=1.5+j*.53
+     wallXY(px,py,Z+.187,.32,.43,j?'8a9d90':'75857d')
+     poly([[px-.155,py+.2,Z+.19],[px+.02,py+.42,Z+.19],[px+.105,py+.42,Z+.19],[px-.155,py+.09,Z+.19]],'abb8a7')
+    }
+   }
+   for(const side of [-1,1]){
+    box(X+side*.73,.16,Z+.13,.075,2.65,.12,'c9b797',true)
+    for(let j=0;j<4;j++)line([X+side*.31+(j-1.5)*.098,.38,Z+.2],[X+side*.31+(j-1.5)*.098,1.17,Z+.2],c,.83)
+    bouquet(X+side*1.11,.01,Z+.41,.85,.21,'c27a57',pink,6)
+   }
+   box(X,1.31,Z+.22,.32,.068,.045,brass,true)
+   ball(X+.51,1.25,Z+.225,.074,.074,.076,brass)
+  }
+ }
+ // The west bed leaves a side entrance. Their footprints match the plan.
  if(!inked){
  for(let [bx,bz,w,d] of beds){
   box(bx,.02,bz,w,.29,d,'c99675',true)
@@ -498,4 +614,4 @@ export function mesh(inked=false){
  }
  return [new Float32Array(tris),new Float32Array(lines)]
 }
-export const beds=[[-7.68,2.14,1.02,3.66],[-4.32,3.6,1.12,5.25]]
+export const beds=[[-7.68,.68,.94,1.18],[-7.68,4.32,.94,.86],[-4.6,2.42,.94,4.66]]

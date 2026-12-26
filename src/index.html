@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Through Many Eyes · Friday in the Square</title>
+<title>Through Many Eyes · Friday in the Square · v18.2</title>
 <link rel="icon" href="./favicon.svg">
 <link rel="preload" as="image" href="panorama.png">
 <link rel="stylesheet" href="walk.css">
@@ -14,7 +14,10 @@
 <link rel="preload" as="image" href="keepsakes.png">
 <link rel="preload" as="image" href="square.png">
 
-<style>.extra .placesLink{display:block;font-weight:bold;color:#903d2b;border-bottom:1px solid #b88865;padding:5px 0}@media(max-width:610px){.extra .placesLink{font-size:12px}.extra #show{display:none}body:not(.inStory) #home{font-size:0;gap:0}body:not(.inStory) #home svg{display:block}}</style><link rel="stylesheet" href="places.css"><link rel="stylesheet" href="residents.css"><link rel="stylesheet" href="stroll.css"></head>
+<style>.extra .placesLink{display:block;font-weight:bold;color:#903d2b;border-bottom:1px solid #b88865;padding:5px 0}@media(max-width:610px){.extra .placesLink{font-size:12px}.extra #show{display:none}body:not(.inStory) #home{font-size:0;gap:0}body:not(.inStory) #home svg{display:block}}</style><link rel="stylesheet" href="places.css"><link rel="stylesheet" href="residents.css"><link rel="stylesheet" href="stroll.css"><style>
+.album #friday .gardenBack,.album #friday .storyPaint.gardenTable{background:var(--bench-view,url(places/garden.webp)) center/cover}
+</style>
+<link rel="stylesheet" href="satchel.css"></head>
 <body class="planning">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="sprig" viewBox="0 0 32 32"><path d="M15 30Q21 21 14 12M17 27Q13 20 4 21Q7 27 17 27M17 24Q19 17 28 16Q27 23 17 24"/><g fill="#d7795f" stroke="#913e2e" stroke-width="1.15"><path d="M13 5C11-2 22 1 18 7C26 4 26 15 18 12C24 19 13 21 13 14C9 21 3 13 9 11C1 12 4 2 10 7Q10 4 13 5Z"/></g><circle fill="#ffe3a1" cx="14" cy="10" r="2.8"/></symbol>
@@ -35,30 +38,23 @@
 </header>
 <main>
 <div class="viewport">
-<canvas id="scene" hidden aria-label="An illustrated village. Drag to look around and use the controls to walk." tabindex="0"></canvas>
+<canvas id="scene" hidden aria-label="An illustrated village. Scroll to walk and drag to look around, or use the arrow keys." tabindex="0"></canvas>
+<div id="guideArrival" role="status" aria-live="polite" hidden></div>
 <div id="loading" hidden role="status">Opening the square…</div>
 <div id="blueprint">
  <div id="atlas">
   <div id="pan"><div id="planbox"></div></div><button id="zoomMap" aria-label="Zoom in" aria-pressed="false">＋</button>
-  <div class="mapkey"><b></b>Selected <b></b>Other walks</div>
+  <div class="mapkey">You are here · ▲</div>
   <div class="compass"><svg viewBox="-22 -37 44 60"><text y="-22" fill="currentColor" stroke="none" font-size="13" text-anchor="middle" font-family="Georgia">N</text><circle r="14" stroke-width=".9"/><path d="M-20 0H20M0 -18V20" stroke-width=".8"/><path d="M0 -18L7 10 0 6 -7 10Z" fill="#fff9ec"/><path d="M0 -18L7 10 0 6Z" fill="currentColor"/></svg></div>
   <div id="scale"><i></i>3 m</div>
  </div>
- <aside>
-  <div class="maptitle"><div class="kicker">VILLAGE WALKS</div><div class="dest"><h1 id="heading">Square <em>→</em> Florist</h1><button id="swap" aria-label="Swap start and finish" title="Swap start and finish"><svg viewBox="0 0 24 24"><path d="M3 7h17l-5-5M21 17H4l5 5"/></svg></button></div>
-  <p>Choose a story. Swap ends for a walk back.</p></div>
-  <div id="ways" aria-label="Choose a route"></div>
-  <div class="playbox">
-   <div class="previewtop"><button id="preview"><svg><use href="#play"/></svg><span>Preview walk</span></button><span id="metres"></span></div>
-   <input type="range" id="progress" min="0" max="1000" step="1" value="0" aria-label="Position on map">
-   <button id="here"><span>Walk this route</span></button>
-  </div>
- </aside>
+ <button id="returnWalk">Back to village</button>
+
 </div>
 <div class="toplabel"><span class="pin"></span><b id="place">Square</b><span id="distance">0.0 m</span></div>
 <div id="cast"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a7 6 0 0114 0v2M16 5q6 3 0 6M18 13q4 1 4 7"/></svg><select id="crowd" aria-label="Villagers"><option value="0">Villagers</option><option value="1">Still figures</option><option value="2">Hide villagers</option></select></div>
 <div id="tools">
-<button id="motion" aria-pressed="false" title="Jump between scenes">Step mode</button><button id="rotate"><svg><use href="#spin"/></svg><span>Turn around</span></button><button id="full" aria-label="Expand"><svg><use href="#zoom"/></svg></button>
+<button hidden id="motion" aria-pressed="false" title="Jump between scenes">Step mode</button><button id="rotate"><svg><use href="#spin"/></svg><span>Turn around</span></button><button id="full" aria-label="Expand"><svg><use href="#zoom"/></svg></button>
 </div>
 <div id="sight" hidden>
  <div class="sightRow"><button id="sightButton" aria-expanded="false" aria-controls="visionOptions" aria-label="Change color view"><svg><use href="#eyes"/></svg><span id="sightName"></span><span>⌄</span></button>
@@ -96,27 +92,25 @@
  </button>
  <button id="kept" hidden>Ticket</button><button id="inkMode" hidden>Loading artwork</button>
 </div>
-<section>
-<div class="transport"><button id="auto"><svg><use href="#play"/></svg><span>Walk to the shop</span></button><button title="Restart at the square" id="start" aria-label="Restart at the square"><svg><use href="#reset"/></svg></button></div>
-<div id="track">
-<div class="rail"></div>
-<div id="stage"></div>
-<input type="range" id="seek" min="0" max="19.26" step=".001" value="0" aria-label="Position on the path">
-</div>
-<div class="direction"><button id="back" aria-label="Walk backward">Back</button><button id="forth" aria-label="Walk forward">Forward</button></div>
-</section>
+<section id="walkPad" aria-label="Walking controls">
+<button id="noteBtn">Letter</button>
+<div id="steer"><button data-key="left" aria-label="Turn left">↶</button><button data-key="a" aria-label="Step left">←</button><button data-key="w" aria-label="Walk forward">↑</button><button data-key="s" aria-label="Walk backward">↓</button><button data-key="d" aria-label="Step right">→</button><button data-key="right" aria-label="Turn right">↷</button></div>
+<button id="walkGuide" aria-label="Route map">Scroll to walk · Drag to look around · Arrow keys to walk and turn</button>
+<button id="bagBtn">Bag</button></section>
+<dialog id="visit"><div id="visitArt"></div><article><small></small><h2></h2><p aria-live="polite"></p><div id="visitChoices"></div></article></dialog>
+
 </main>
 <dialog id="sheet"><form method="dialog"><button class="x" aria-label="Close">×</button></form>
 <div id="instructions"><small>THROUGH MANY EYES</small><h2>Friday in the square</h2>
-<p><b>A · The invitation.</b> Take the letter, follow the signs and turn the bouquets to find your name. Keep the ticket until the lights come back on. Then write directions for Étoile and try following them together.</p>
-<p><b>B · One last photo.</b> Take the camera through the garden. Choose a charger, frame a photo at the flower shop and take the print to Luna.</p>
+<p><b>A · The invitation.</b> Take the letter, choose a sign at the fountain and walk inside the florist’s shop. Pick up a bouquet at the counter. Keep the ticket until the lights come back on. Then write directions for Étoile and try following them together.</p>
+<p><b>B · One last photo.</b> Take the camera through the garden. Choose a charger, frame a photo in the garden and take the print to Luna.</p>
 <p><b>C · Two seats together.</b> Book two seats, find Luna in the square and walk to the screen together.</p>
 <p><b>D · Something sweet.</b> Use the tongs to pack sweets, choose a drink and bring both to the film.</p>
-<p><b>E · A little bookmark.</b> Pick a book, colour a bookmark and meet Étoile at the clock tower. You can compare the same drawing through both views.</p>
-<p><b>Village map.</b> Preview the paths or start a story. Swap the endpoints to walk back from the florist. Opening the map leaves your story. The title returns to all five stories.</p>
-<p><b>Walking.</b> Use W and S or the up and down keys. Drag or use the left and right keys to pause and look around. Double-tap to face the path. Use the slider to move along it. Space pauses or resumes the walk. Turn on <b>Step mode</b> to jump between scenes.</p>
-<p><b>Color view.</b> Use the eye menu to change the simulation and its strength. Compare with the original colors at any point where the controls appear. This is an illustration of differences in color perception. Individual experiences vary.</p>
+<p><b>E · A little bookmark.</b> Pick a book, colour a bookmark and meet Étoile at her door beside the postbox. You can compare the same drawing through both views.</p>
+<p><b>Village map.</b> Follow the dotted line or take a detour. The marker shows your position and direction. Press M to open or close the map. Your story stays where you left it.</p>
+<p><b>Walking.</b> Scroll down to walk forward and up to walk back. Drag to look around. On a trackpad, scroll with two fingers or swipe sideways to sidestep. Use ↑ and ↓ to walk, ← and → to turn, or W A S D to move. On touchscreens, hold the walking buttons. Click the action or press E near a place to interact. Leave a room and return to resume your activity.</p>
+<p><b>Color view.</b> You start in Deutan at full strength. Use the eye menu to change the simulation and its strength. Compare with the original colors at any point where the controls appear. This is an illustration of differences in color perception. Individual experiences vary.</p>
 <p class="note">The demo converts sRGB to linear RGB, applies the model from <a href="https://doi.org/10.1109/TVCG.2009.113" target="_blank" rel="noopener">Machado et al. (2009)</a>, then converts back to sRGB. The Tritan view approximates tritanomaly.</p><a href="illustrations.html">Read the picture book</a></div>
 </dialog>
-<script type="module">if(location.hash||location.search.includes("stories"))import("./walk.js");else import("./stroll.js")</script>
+<script type="module">import "./stroll.js"</script>
 </body></html>
